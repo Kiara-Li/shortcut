@@ -1,33 +1,25 @@
 import AppKit
 
-/// Runtime lookup keeps the public macOS 26 glass API usable with the older
-/// command-line SDK, without linking private glass variants or filtering text.
+/// Native menu frosting diffuses other windows instead of exposing the sharp,
+/// high-contrast background details of the clear glass style.
 private func makeModeGlassSurface() -> (content: NSView, surface: NSView) {
     let frame = NSRect(x: 0, y: 0, width: 288, height: 256)
     let content = NSView(frame: frame)
     content.autoresizingMask = [.width, .height]
-    if #available(macOS 26.0, *), let glassClass = NSClassFromString("NSGlassEffectView") as? NSView.Type {
-        let glass = glassClass.init(frame: frame)
-        let setters = ["setStyle:", "setCornerRadius:", "setContentView:"]
-        if setters.allSatisfy({ glass.responds(to: NSSelectorFromString($0)) }) {
-            // Public NSGlassEffectViewStyle: regular = 0, clear = 1.
-            glass.setValue(NSNumber(value: 1), forKey: "style")
-            glass.setValue(NSNumber(value: 12), forKey: "cornerRadius")
-            glass.setValue(content, forKey: "contentView")
-            glass.appearance = NSAppearance(named: .aqua)
-            return (content, glass)
-        }
-    }
-    let fallback = NSVisualEffectView(frame: frame)
-    fallback.material = .popover
-    fallback.blendingMode = .behindWindow
-    fallback.state = .active
-    fallback.appearance = NSAppearance(named: .aqua)
-    fallback.wantsLayer = true
-    fallback.layer?.cornerRadius = 12
-    fallback.layer?.masksToBounds = true
-    fallback.addSubview(content)
-    return (content, fallback)
+    let surface = NSVisualEffectView(frame: frame)
+    surface.material = .menu
+    surface.blendingMode = .behindWindow
+    surface.state = .active
+    surface.appearance = NSAppearance(named: .aqua)
+    surface.wantsLayer = true
+    surface.layer?.cornerRadius = 12
+    surface.layer?.masksToBounds = true
+    // A restrained neutral veil lowers background contrast without making the
+    // panel opaque; the native material provides the actual backdrop blur.
+    content.wantsLayer = true
+    content.layer?.backgroundColor = NSColor(white: 0.96, alpha: 0.18).cgColor
+    surface.addSubview(content)
+    return (content, surface)
 }
 
 private final class ModeSwitch: NSSwitch {
