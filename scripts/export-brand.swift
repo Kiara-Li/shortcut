@@ -1,17 +1,20 @@
 import AppKit
 import Foundation
 
-// Export the supplied artwork without redrawing it. A 10% transparent inset
-// on each side keeps the mark from touching the edge of app/icon canvases.
+// The glass app tile already includes its outer transparent inset. The menu
+// bar keeps the original silhouette, with a separate 10% transparent inset.
 let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-let sourceURL = root.appendingPathComponent("src/assets/crosskey.png")
-guard let source = NSImage(contentsOf: sourceURL) else { fatalError("Missing Crosskey artwork") }
+guard let appArtwork = NSImage(contentsOf: root.appendingPathComponent("src/assets/crosskey-glass.png")),
+      let menuArtwork = NSImage(contentsOf: root.appendingPathComponent("src/assets/crosskey.png")) else {
+    fatalError("Missing Crosskey artwork")
+}
 let manager = FileManager.default
 let iconset = manager.temporaryDirectory.appendingPathComponent("Crosskey-\(UUID().uuidString).iconset")
 try manager.createDirectory(at: iconset, withIntermediateDirectories: true)
 defer { try? manager.removeItem(at: iconset) }
 
-func export(_ size: Int, to url: URL) throws {
+func export(_ size: Int, to url: URL, source: NSImage? = nil, scale: CGFloat = 1) throws {
+    let source = source ?? appArtwork
     guard let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: size, pixelsHigh: size,
         bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
         colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
@@ -22,7 +25,7 @@ func export(_ size: Int, to url: URL) throws {
     let canvas = NSRect(x: 0, y: 0, width: size, height: size)
     NSColor.clear.setFill()
     canvas.fill(using: .copy)
-    let side = CGFloat(size) * 0.8
+    let side = CGFloat(size) * scale
     let ratio = min(side / source.size.width, side / source.size.height)
     let imageSize = NSSize(width: source.size.width * ratio, height: source.size.height * ratio)
     source.draw(in: NSRect(x: (CGFloat(size) - imageSize.width) / 2,
@@ -32,10 +35,12 @@ func export(_ size: Int, to url: URL) throws {
     guard let data = bitmap.representation(using: .png, properties: [:]) else { fatalError("Cannot encode icon") }
     try data.write(to: url)
 }
-for (size, name) in [(32, "crosskey-icon-32.png"), (64, "crosskey-menu.png"),
+for (size, name) in [(32, "crosskey-icon-32.png"),
                      (180, "apple-touch-icon.png"), (192, "icon-192.png"), (512, "icon-512.png")] {
     try export(size, to: root.appendingPathComponent("public/\(name)"))
 }
+try export(64, to: root.appendingPathComponent("public/crosskey-menu.png"), source: menuArtwork, scale: 0.8)
+try export(128, to: root.appendingPathComponent("src/assets/crosskey-glass-ui.png"))
 // ICNS is a big-endian container of typed image representations. Keeping the
 // PNG payloads avoids depending on iconutil's host-specific encoder.
 func lengthBytes(_ value: Int) -> Data {

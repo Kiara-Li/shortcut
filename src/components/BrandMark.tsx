@@ -1,8 +1,8 @@
-import crosskeyMark from '@/assets/crosskey.png'
+import crosskeyMark from '@/assets/crosskey-glass-ui.png'
 
-/** Original artwork; the surrounding frame supplies breathing room. */
+/** White app tile with built-in transparent breathing room. */
 export function BrandMark() {
   return <span className="brand-mark" aria-hidden="true">
-    <img src={crosskeyMark} alt="" width={1040} height={1036} />
+    <img src={crosskeyMark} alt="" width={128} height={128} />
   </span>
 }

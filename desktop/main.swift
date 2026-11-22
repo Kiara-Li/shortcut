@@ -111,6 +111,10 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     private var target: String { (state["pair"] as? [String: String])?["to"] ?? "photoshop" }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if let iconURL = Bundle.main.url(forResource: "Crosskey", withExtension: "icns"),
+           let icon = NSImage(contentsOf: iconURL) {
+            NSApplication.shared.applicationIconImage = icon
+        }
         if let data = defaults.data(forKey: "state"),
            let stored = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
             state = stored
