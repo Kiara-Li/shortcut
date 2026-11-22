@@ -11,17 +11,17 @@ private final class ModeChoice: NSButton {
         title = label
         setButtonType(.pushOnPushOff)
         isBordered = false
-        font = .systemFont(ofSize: 15, weight: .semibold)
+        font = .systemFont(ofSize: 13, weight: .semibold)
         contentTintColor = NSColor(calibratedRed: 0.19, green: 0.20, blue: 0.25, alpha: 1)
         wantsLayer = true
-        layer?.cornerRadius = 12
+        layer?.cornerRadius = 10
         selectedMark.image = NSImage(systemSymbolName: "checkmark", accessibilityDescription: nil)
         selectedMark.contentTintColor = contentTintColor
         selectedMark.translatesAutoresizingMaskIntoConstraints = false
         addSubview(selectedMark)
         NSLayoutConstraint.activate([
-            selectedMark.topAnchor.constraint(equalTo: topAnchor, constant: 10),
-            selectedMark.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -10),
+            selectedMark.topAnchor.constraint(equalTo: topAnchor, constant: 8),
+            selectedMark.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
             selectedMark.widthAnchor.constraint(equalToConstant: 12),
             selectedMark.heightAnchor.constraint(equalToConstant: 12),
         ])
@@ -32,8 +32,8 @@ private final class ModeChoice: NSButton {
     func select(_ selected: Bool) {
         state = selected ? .on : .off
         selectedMark.isHidden = !selected
-        layer?.backgroundColor = NSColor(white: selected ? 0.93 : 1, alpha: 1).cgColor
-        layer?.borderColor = NSColor(white: selected ? 0.55 : 0.84, alpha: 1).cgColor
+        layer?.backgroundColor = NSColor(white: selected ? 0.86 : 1, alpha: selected ? 0.55 : 0.28).cgColor
+        layer?.borderColor = NSColor(white: selected ? 0.50 : 0.70, alpha: selected ? 0.65 : 0.35).cgColor
         layer?.borderWidth = selected ? 2 : 1
         setAccessibilityValue(selected ? "Selected" : "Not selected")
     }
@@ -60,17 +60,22 @@ final class ModePopoverController: NSViewController {
     required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
 
     override func loadView() {
-        let root = NSView(frame: NSRect(x: 0, y: 0, width: 480, height: 320))
+        let root = NSVisualEffectView(frame: NSRect(x: 0, y: 0, width: 288, height: 256))
+        root.material = .menu
+        root.blendingMode = .behindWindow
+        root.state = .active
         root.appearance = NSAppearance(named: .aqua)
         root.wantsLayer = true
-        root.layer?.backgroundColor = NSColor.white.cgColor
-        root.layer?.cornerRadius = 20
-        root.layer?.borderColor = NSColor(white: 0.88, alpha: 1).cgColor
+        root.layer?.backgroundColor = NSColor.clear.cgColor
+        root.layer?.cornerRadius = 12
+        root.layer?.masksToBounds = true
+        root.layer?.borderColor = NSColor(white: 0.6, alpha: 0.25).cgColor
         root.layer?.borderWidth = 1
         let title = NSTextField(labelWithString: "Figma Mode")
-        title.font = .systemFont(ofSize: 20, weight: .semibold)
+        title.font = .systemFont(ofSize: 17, weight: .semibold)
         modeSwitch.target = self; modeSwitch.action = #selector(changed)
         modeSwitch.setAccessibilityLabel("Figma Mode")
+        modeSwitch.controlSize = .small
         let spacer = NSView()
         spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
         let header = NSStackView(views: [title, spacer, modeSwitch])
@@ -78,20 +83,20 @@ final class ModePopoverController: NSViewController {
 
         targetIcon.imageScaling = .scaleProportionallyUpOrDown
         targetIcon.setAccessibilityElement(false)
-        targetLabel.font = .systemFont(ofSize: 16, weight: .medium)
+        targetLabel.font = .systemFont(ofSize: 14, weight: .medium)
         let appRow = NSStackView(views: [targetIcon, targetLabel])
         appRow.orientation = .horizontal; appRow.alignment = .centerY; appRow.spacing = 10
-        targetIcon.widthAnchor.constraint(equalToConstant: 28).isActive = true
-        targetIcon.heightAnchor.constraint(equalToConstant: 28).isActive = true
-        appRow.heightAnchor.constraint(equalToConstant: 32).isActive = true
+        targetIcon.widthAnchor.constraint(equalToConstant: 24).isActive = true
+        targetIcon.heightAnchor.constraint(equalToConstant: 24).isActive = true
+        appRow.heightAnchor.constraint(equalToConstant: 24).isActive = true
 
         learnButton.target = self; learnButton.action = #selector(selectedMode(_:)); learnButton.tag = 0
         remapButton.target = self; remapButton.action = #selector(selectedMode(_:)); remapButton.tag = 1
         let modes = NSStackView(views: [learnButton, remapButton])
         modes.orientation = .horizontal; modes.distribution = .fillEqually; modes.spacing = 12
-        modes.heightAnchor.constraint(equalToConstant: 80).isActive = true
-        learnButton.heightAnchor.constraint(equalToConstant: 80).isActive = true
-        remapButton.heightAnchor.constraint(equalToConstant: 80).isActive = true
+        modes.heightAnchor.constraint(equalToConstant: 60).isActive = true
+        learnButton.heightAnchor.constraint(equalToConstant: 60).isActive = true
+        remapButton.heightAnchor.constraint(equalToConstant: 60).isActive = true
 
         let keyboard = NSImageView(image: NSImage(systemSymbolName: "keyboard", accessibilityDescription: nil)!)
         keyboard.contentTintColor = .secondaryLabelColor
@@ -101,36 +106,38 @@ final class ModePopoverController: NSViewController {
         shortcutLabel.font = .monospacedSystemFont(ofSize: 12, weight: .medium)
         let shortcutRow = NSStackView(views: [keyboard, shortcutTitle, shortcutLabel])
         shortcutRow.orientation = .horizontal; shortcutRow.alignment = .centerY; shortcutRow.spacing = 10
-        shortcutRow.heightAnchor.constraint(equalToConstant: 32).isActive = true
+        shortcutRow.heightAnchor.constraint(equalToConstant: 24).isActive = true
         keyboard.widthAnchor.constraint(equalToConstant: 18).isActive = true
 
         let open = NSButton(title: "Open Shortcut", target: self, action: #selector(openApp))
         open.isBordered = false; open.wantsLayer = true
-        open.layer?.backgroundColor = NSColor(calibratedRed: 0.376, green: 0.361, blue: 0.91, alpha: 1).cgColor
-        open.layer?.cornerRadius = 12
-        open.contentTintColor = .white
-        open.font = .systemFont(ofSize: 15, weight: .semibold)
-        open.heightAnchor.constraint(equalToConstant: 44).isActive = true
+        open.layer?.backgroundColor = NSColor(white: 1, alpha: 0.3).cgColor
+        open.layer?.borderColor = NSColor(white: 0.65, alpha: 0.35).cgColor
+        open.layer?.borderWidth = 1
+        open.layer?.cornerRadius = 10
+        open.contentTintColor = NSColor(white: 0.18, alpha: 1)
+        open.font = .systemFont(ofSize: 13, weight: .semibold)
+        open.heightAnchor.constraint(equalToConstant: 36).isActive = true
         issueLabel.font = .systemFont(ofSize: 12)
         issueLabel.textColor = .secondaryLabelColor
         issueLabel.isHidden = true
         let stack = NSStackView(views: [header, appRow, modes, issueLabel, shortcutRow, open])
-        stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 16
+        stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 12
         stack.detachesHiddenViews = true
         stack.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(stack)
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 24),
-            stack.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -24),
-            stack.topAnchor.constraint(equalTo: root.topAnchor, constant: 20),
-            stack.bottomAnchor.constraint(lessThanOrEqualTo: root.bottomAnchor, constant: -20),
+            stack.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 16),
+            stack.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -16),
+            stack.topAnchor.constraint(equalTo: root.topAnchor, constant: 16),
+            stack.bottomAnchor.constraint(lessThanOrEqualTo: root.bottomAnchor, constant: -16),
             header.widthAnchor.constraint(equalTo: stack.widthAnchor),
             modes.widthAnchor.constraint(equalTo: stack.widthAnchor),
             open.widthAnchor.constraint(equalTo: stack.widthAnchor),
             issueLabel.widthAnchor.constraint(equalTo: stack.widthAnchor),
         ])
         view = root
-        preferredContentSize = NSSize(width: 480, height: 320)
+        preferredContentSize = NSSize(width: 288, height: 256)
     }
 
     func update(enabled: Bool, mode: InteractionMode, active: Bool, target: String, permission: Bool,
@@ -152,7 +159,7 @@ final class ModePopoverController: NSViewController {
         let issue = error ?? (enabled && !permission ? "Accessibility access needed" : paused ? "Listening paused" : nil)
         issueLabel.stringValue = issue ?? ""
         issueLabel.isHidden = issue == nil
-        preferredContentSize = NSSize(width: 480, height: issue == nil ? 320 : 352)
+        preferredContentSize = NSSize(width: 288, height: issue == nil ? 256 : 288)
     }
     @objc private func changed() { onToggle(modeSwitch.state == .on) }
     @objc private func selectedMode(_ sender: NSButton) { onSelect(sender.tag == 0 ? .learn : .remap) }
@@ -197,10 +204,7 @@ final class ModePanel {
         anchorFrame = anchor
         let bounds = owner.screen?.visibleFrame ?? NSScreen.main!.visibleFrame
         let size = controller.preferredContentSize
-        let width = min(size.width, bounds.width - 16)
-        let height = min(size.height, bounds.height - 16)
-        let frame = NSRect(x: min(max(bounds.minX + 8, anchor.maxX - width), bounds.maxX - width - 8),
-                           y: max(bounds.minY + 8, anchor.minY - height - 8), width: width, height: height)
+        let frame = HintPlacement.menuFrame(anchor: anchor, in: bounds, size: size)
         panel.setFrame(frame, display: true)
         panel.makeKeyAndOrderFront(nil)
         globalClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
