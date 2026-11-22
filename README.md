@@ -19,7 +19,7 @@ npm run desktop
 
 This compiles `desktop/build/Crosskey.app` and opens it. Enable Accessibility for that app when macOS requests it. Rebuilding an ad-hoc-signed app can require renewing its permission. `npm run desktop:build -- --staging` instead creates `desktop/build/staging/Crosskey Preview.app`, with its own bundle identity, Accessibility entry and local data. This keeps the review build separate from the existing application's binary, permission record and activity.
 
-The menu-bar control uses a compact rectangular panel: on/off, the selected app, side-by-side Learning and Remapping choices, the toggle shortcut, and Open Crosskey. A native menu material blurs the windows behind it; a light neutral veil reduces background contrast for legibility. Click outside or press Escape to close it. Open Crosskey resets the main content area to 480 × 830 points; resizing remains available.
+The menu-bar control uses a compact rectangular panel: on/off, the selected app, side-by-side Learning and Remapping choices, the toggle shortcut, and Open Crosskey. macOS 26 uses standard glass with a subtle neutral veil, balancing translucency and legibility; older systems use popover vibrancy. Click outside or press Escape to close it. Open Crosskey resets the main content area to 480 × 830 points; resizing remains available.
 
 The browser previews the interface and stores local preferences. It cannot intercept another application’s input or create real native usage history. Native preferences/history use macOS UserDefaults and are separate from browser localStorage. No backend or account is used.
 

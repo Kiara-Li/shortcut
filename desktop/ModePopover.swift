@@ -1,23 +1,32 @@
 import AppKit
 
-/// Native menu frosting diffuses other windows instead of exposing the sharp,
-/// high-contrast background details of the clear glass style.
+/// Standard glass keeps some backdrop color while softening distracting detail.
 private func makeModeGlassSurface() -> (content: NSView, surface: NSView) {
     let frame = NSRect(x: 0, y: 0, width: 288, height: 256)
     let content = NSView(frame: frame)
     content.autoresizingMask = [.width, .height]
+    content.wantsLayer = true
+    content.layer?.backgroundColor = NSColor(white: 0.96, alpha: 0.10).cgColor
+    // Public macOS 26 API, looked up at runtime for the older build SDK.
+    // Regular glass balances translucency and legibility; clear is too thin.
+    if #available(macOS 26.0, *), let glassClass = NSClassFromString("NSGlassEffectView") as? NSView.Type {
+        let glass = glassClass.init(frame: frame)
+        if ["setStyle:", "setCornerRadius:", "setContentView:"].allSatisfy({ glass.responds(to: NSSelectorFromString($0)) }) {
+            glass.setValue(NSNumber(value: 0), forKey: "style")
+            glass.setValue(NSNumber(value: 12), forKey: "cornerRadius")
+            glass.setValue(content, forKey: "contentView")
+            glass.appearance = NSAppearance(named: .aqua)
+            return (content, glass)
+        }
+    }
     let surface = NSVisualEffectView(frame: frame)
-    surface.material = .menu
+    surface.material = .popover
     surface.blendingMode = .behindWindow
     surface.state = .active
     surface.appearance = NSAppearance(named: .aqua)
     surface.wantsLayer = true
     surface.layer?.cornerRadius = 12
     surface.layer?.masksToBounds = true
-    // A restrained neutral veil lowers background contrast without making the
-    // panel opaque; the native material provides the actual backdrop blur.
-    content.wantsLayer = true
-    content.layer?.backgroundColor = NSColor(white: 0.96, alpha: 0.18).cgColor
     surface.addSubview(content)
     return (content, surface)
 }
