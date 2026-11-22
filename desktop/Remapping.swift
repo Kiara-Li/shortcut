@@ -3,7 +3,7 @@ import Foundation
 
 enum InteractionMode: String {
     case learn, remap
-    var label: String { self == .learn ? "Learning" : "Direct remap" }
+    var label: String { self == .learn ? "Learning" : "Remapping" }
 }
 
 enum RemapResolution: Equatable {

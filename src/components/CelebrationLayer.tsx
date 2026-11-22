@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { bridge, type AchievementEntry } from '@/bridge'
 import { APPS, DECKS } from '@/lib/deck'
 
-/** First-try feedback uses the same compact notification grammar as Direct remap. */
+/** First-try feedback uses the same compact notification grammar as Remapping. */
 export function CelebrationLayer() {
   const [entry, setEntry] = useState<AchievementEntry | null>(null)
   useEffect(() => bridge.onAchievement(setEntry), [])

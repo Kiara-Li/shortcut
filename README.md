@@ -1,6 +1,6 @@
 # Shortcut
 
-Use familiar Figma shortcuts in Illustrator or Photoshop. **Learning** shows a hint; **Direct remap** sends supported target shortcuts. The main interface uses a white daylight palette with purple accents; learning and remap notification styling stays independent. The app has three views: **Recent history**, **Achievements**, and **Settings**. Choose the mode above the app selector, then save the app choice. Search, Home and Saved are removed; completed first tries live in Achievements.
+Use familiar Figma shortcuts in Illustrator or Photoshop. **Learning** shows a hint; **Remapping** sends supported target shortcuts. The main interface uses a white daylight palette with purple accents; learning and remap notification styling stays independent. The app has three views: **Recent history**, **Achievements**, and **Settings**. Choose the mode above the app selector, then save the app choice. Search, Home and Saved are removed; completed first tries live in Achievements.
 
 ## Run
 
@@ -19,16 +19,18 @@ npm run desktop
 
 This compiles `desktop/build/Shortcut.app` and opens it. Enable Accessibility for that app when macOS requests it. Rebuilding an ad-hoc-signed app can require renewing its permission. `npm run desktop:build -- --staging` instead creates `desktop/build/staging/Shortcut Preview.app`, with its own bundle identity, Accessibility entry and local data. This keeps the review build separate from the existing application's binary, permission record and activity.
 
+The menu-bar control uses a plain rectangular panel: on/off, the selected app, side-by-side Learning and Remapping choices, the toggle shortcut, and Open Shortcut. Click outside or press Escape to close it. Open Shortcut resets the main content area to 480 × 830 points; resizing remains available.
+
 The browser previews the interface and stores local preferences. It cannot intercept another application’s input or create real native usage history. Native preferences/history use macOS UserDefaults and are separate from browser localStorage. No backend or account is used.
 
 ## Keyboard behavior
 
-Figma Mode starts Off after relaunch or changing the app pair. The menu-bar switch, Settings switch, or **triple-Command** shortcut (configurable in Settings) turns it on/off. Learning and Direct remap share the selected catalog.
+Figma Mode starts Off after relaunch or changing the app pair. The menu-bar switch, Settings switch, or **triple-Command** shortcut (configurable in Settings) turns it on/off. Learning and Remapping share the selected catalog.
 
 - In Illustrator, **K → S**, **R → M**, **Shift+P → N**. These select tools; drawing/resizing still needs your interaction.
 - **Cmd+D → Cmd+C, Cmd+F** duplicates in place, with a clipboard side effect. It does not reproduce all Figma smart-duplicate behavior.
 - Shared shortcuts such as **Cmd+C** pass through. Learning temporarily gives the hinted target sequence priority over conflicting source keys.
-- Manual/unavailable actions send no replacement. Learning shows the alternative; Direct remap shows brief unavailable feedback.
+- Manual/unavailable actions send no replacement. Learning shows the alternative; Remapping shows brief unavailable feedback.
 - Off, pause, other apps, protected text input and Secure Input preserve original input. Unknown keys pass through. The conservative canvas Type guard clears with Escape or Cmd+Return after editing.
 - Option/Control/Command/Shift, physical punctuation, arrow/navigation/function keys and aliases are supported. This assumes default **US QWERTY** physical keys and default Adobe keymaps.
 
@@ -42,9 +44,9 @@ Photoshop retains its earlier 10-action catalog (9 executable/shared, one unavai
 
 ## History and achievements
 
-Direct remap records known successful submissions and shared chords, grouped by local date/action with count and time. Expanding a row shows the actual source/target snapshot, including the alias used. The latest 500 uses are retained. Manual/failed/cancelled actions, generated substeps, repeats, unknown keys and protected typing are excluded.
+Remapping records known successful submissions and shared chords, grouped by local date/action with count and time. Expanding a row shows the actual source/target snapshot, including the alias used. The latest 500 uses are retained. Manual/failed/cancelled actions, generated substeps, repeats, unknown keys and protected typing are excluded.
 
-Learning keeps one target chord visible until it is matched or dismissed. Multi-step shortcuts reveal the next chord as each step is matched. Every practice gets in-card medal feedback, followed by one or two short sentences and a folding exit; the first completion alone creates an achievement. The panel grows to show the explanation without scrolling, then automatically folds away after reading time. Closing, Escape, mode/pair changes and pause clear tracking. It records a shortcut match, not mastery or a proven document edit. Keyboard focus inside the notice pauses dismissal; incidental mouse hover does not. Direct remap uses a smaller version of the same surface and leaves in about two seconds, without a learning/completion step. The existing white/purple palette is retained. Existing lookup records remain stored for compatibility but are not converted into achievements or usage.
+Learning keeps one target chord visible until it is matched or dismissed. Multi-step shortcuts reveal the next chord as each step is matched. Every practice gets in-card medal feedback, followed by one or two short sentences and a folding exit; the first completion alone creates an achievement. The panel grows to show the explanation without scrolling, then automatically folds away after reading time. Closing, Escape, mode/pair changes and pause clear tracking. It records a shortcut match, not mastery or a proven document edit. Keyboard focus inside the notice pauses dismissal; incidental mouse hover does not. Remapping uses a smaller version of the same surface and leaves in about two seconds, without a learning/completion step. The existing white/purple palette is retained. Existing lookup records remain stored for compatibility but are not converted into achievements or usage.
 
 Reset data asks for confirmation. It clears local stored activity, achievements and preferences. Closing the native window leaves its menu-bar app running; quit from the app menu to stop it.
 

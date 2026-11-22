@@ -85,7 +85,7 @@ export default function LearningPreview() {
   useEffect(() => {
     if (phase !== 'leaving') return
     // State completion never depends on animationend: reduced motion works too.
-    const timer = window.setTimeout(dismiss, 560)
+    const timer = window.setTimeout(dismiss, 240)
     return () => window.clearTimeout(timer)
   }, [phase, dismiss])
 

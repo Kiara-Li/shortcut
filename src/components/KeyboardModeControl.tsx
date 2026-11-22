@@ -28,7 +28,7 @@ export function KeyboardModeControl({ status, deck }: { status: DesktopStatus | 
   return <fieldset className="settings-panel mode-panel">
     <legend className="sr-only">Shortcut mode</legend>
     <div className="mode-choice-grid">
-      {([{ id: 'learn', label: 'Learning' }, { id: 'remap', label: 'Direct remap' }] as const).map((choice) => <label className="mode-choice" key={choice.id}>
+      {([{ id: 'learn', label: 'Learning' }, { id: 'remap', label: 'Remapping' }] as const).map((choice) => <label className="mode-choice" key={choice.id}>
         <input type="radio" name="interaction-mode" className="sr-only" value={choice.id} checked={mode === choice.id}
           onChange={() => status ? desktopCommand('setInteractionMode', choice.id) : setPreviewPreferences({ mode: choice.id })} />
         <span className="choice-check" aria-hidden="true">{mode === choice.id && <Check size={15} strokeWidth={2.5} />}</span>

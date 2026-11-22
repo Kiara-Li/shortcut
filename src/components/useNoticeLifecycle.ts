@@ -14,7 +14,7 @@ export function useNoticeLifecycle({ completed, timeout, onClose }: {
   }, [timeout, interacting, leaving, completed])
   useEffect(() => {
     if (!leaving) return
-    const timer = window.setTimeout(onClose, 560)
+    const timer = window.setTimeout(onClose, 240)
     return () => window.clearTimeout(timer)
   }, [leaving, onClose])
   return { phase: (leaving ? 'leaving' : completed ? 'complete' : 'waiting') as NoticePhase, onInteraction: setInteracting }

@@ -20,7 +20,7 @@ export function History() {
     {days.length === 0 ? <div className="history-empty">
       <HistoryIcon size={44} strokeWidth={1.3} aria-hidden="true" />
       <h2>No activity yet</h2>
-      <p>{isDesktop ? 'Your Direct remap activity will appear here.' : 'History is recorded in the Mac app.'}</p>
+      <p>{isDesktop ? 'Your Remapping activity will appear here.' : 'History is recorded in the Mac app.'}</p>
     </div> : <>
       <div className="history-days">{days.map((day) => <section key={day.key} aria-labelledby={`history-${day.key}`}>
         <h2 id={`history-${day.key}`} className="history-date"><time dateTime={new Date(day.date).toISOString()}>{dayFormat.format(day.date)}</time></h2>

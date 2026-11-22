@@ -5,7 +5,7 @@ Reviewed 2026-11-19. This is a documented **Figma Design / macOS / US QWERTY** r
 The runtime catalog contains **159 actions**:
 
 - **55 executable/shared actions**: 28 translated actions and 27 shared chords. Tools are selected; drawing or dragging still follows. Shared chords pass through without generated input.
-- **81 manual / Figma-specific actions**: recognized canvas chords show an honest unavailable hint, with the Illustrator alternative in the Learning notice. Direct remap sends no substitute keys. These are **not automated mappings**.
+- **81 manual / Figma-specific actions**: recognized canvas chords show an honest unavailable hint, with the Illustrator alternative in the Learning notice. Remapping sends no substitute keys. These are **not automated mappings**.
 - **23 contextual reference actions**: preserve native input. Examples include Return, Tab, Escape, page navigation, vector-edit-only controls, and source text-spacing chords with conflicting public documentation.
 - **16 held pointer gestures** are classified separately. The app never synthesizes a held modifier or drag from a key tap.
 
@@ -17,7 +17,7 @@ The native policy, target event builder, completion tracker, web lookup and keyc
 
 Actual Control–Option source chords take precedence over the older learning-query prefix. Reference-only actions never enter the interception set. Protected text input, Secure Input and other applications preserve native keys. Synthetic events remain tagged, PID-scoped, paired down/up and cancellable between sequence steps. No permission or custom keymap is changed.
 
-Learning can show manual alternatives when the source chord is recognized. Direct remap gives a compact “No direct shortcut” notice; it does not run an unrelated command. Achievements include only the 55 executable/shared actions. Failed, manual and reference-only actions cannot be recorded as successful remaps or unlock from arbitrary target keys.
+Learning can show manual alternatives when the source chord is recognized. Remapping gives a compact “No direct shortcut” notice; it does not run an unrelated command. Achievements include only the 55 executable/shared actions. Failed, manual and reference-only actions cannot be recorded as successful remaps or unlock from arbitrary target keys.
 
 ## Corrections that prevent wrong actions
 

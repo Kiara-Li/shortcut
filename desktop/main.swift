@@ -65,7 +65,7 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     private var remapModeItem: NSMenuItem!
     private var switchModeItem: NSMenuItem!
     private var modeStatusItem: NSMenuItem!
-    private let modePopover = NSPopover()
+    private let modePopover = ModePanel()
     private var modeMenu: NSMenu?
     private lazy var modePopoverContent = ModePopoverController(onToggle: { [weak self] enabled in
         self?.setFigmaMode(enabled)
@@ -151,7 +151,7 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         celebrationWeb.setValue(false, forKey: "drawsBackground")
         celebrationPanel.contentView = celebrationWeb
 
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 830),
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 480, height: 830),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
         window.title = "Shortcut"
         window.appearance = NSAppearance(named: .aqua)
@@ -175,6 +175,8 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let rootItem = NSMenuItem()
         let commands = NSMenu()
         commands.addItem(withTitle: "About Shortcut", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        let modeControls = commands.addItem(withTitle: "Mode controls", action: #selector(showModeControl), keyEquivalent: "")
+        modeControls.target = self
         commands.addItem(.separator())
         commands.addItem(withTitle: "Quit Shortcut", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         rootItem.submenu = commands
@@ -203,7 +205,7 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         figmaModeItem.target = self
         learnModeItem = menu.addItem(withTitle: "Learning", action: #selector(selectLearning), keyEquivalent: "")
         learnModeItem.target = self
-        remapModeItem = menu.addItem(withTitle: "Direct remap", action: #selector(selectRemapping), keyEquivalent: "")
+        remapModeItem = menu.addItem(withTitle: "Remapping", action: #selector(selectRemapping), keyEquivalent: "")
         remapModeItem.target = self
         modeStatusItem = menu.addItem(withTitle: "", action: nil, keyEquivalent: "")
         menu.addItem(.separator())
@@ -226,9 +228,6 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         menu.addItem(withTitle: "Quit Shortcut", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         modeMenu = menu
         modePopover.contentViewController = modePopoverContent
-        modePopover.contentSize = NSSize(width: 340, height: 410)
-        modePopover.behavior = .transient
-        modePopover.animates = false
         // New key name: the switch default changed to triple-Command on Nov 19.
         requestedHotKey = ModeHotKey(rawValue: defaults.string(forKey: "modeSwitchKey") ?? "") ?? .tripleCommand
         configureModeHotKey(requestedHotKey)
@@ -405,6 +404,9 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             return Unmanaged.passUnretained(event)
         }
         if RemapEvents.isSynthetic(event) { return Unmanaged.passUnretained(event) }
+        if modePopover.isShown && (type == .keyDown || type == .keyUp || type == .flagsChanged || modePopover.containsMouse) {
+            return Unmanaged.passUnretained(event)
+        }
         // Triple-Command mode switch. Modifier events always pass through unchanged.
         if type == .flagsChanged {
             if modeHotKey.current?.usesTapDetector == true,
@@ -742,6 +744,7 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         modePopoverContent.update(enabled: figmaMode, mode: interactionMode, active: active, target: targetName, permission: allowed,
             protected: status["inputProtected"] as? Bool == true || status["secureInput"] as? Bool == true,
             paused: paused, shortcut: modeHotKey.current?.label ?? requestedHotKey.label, error: hotKeyError)
+        modePopover.resizeToFitContent()
         for item in hotKeyItems {
             item.state = item.representedObject as? String == modeHotKey.current?.rawValue ? .on : .off
         }
@@ -775,7 +778,10 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         learningSession += 1; learningCardID = nil
         completion.clear(); followThrough.clear()
     }
-    @objc private func showSettings() { window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true) }
+    @objc private func showSettings() {
+        window.setContentSize(NSSize(width: 480, height: 830))
+        window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true)
+    }
     @objc private func togglePause() { paused.toggle(); if paused { cancelRemaps(); hideCard(); completion.clear(); followThrough.clear() }; refresh() }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { showSettings(); return true }
