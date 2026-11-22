@@ -154,6 +154,7 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 830),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
         window.title = "Shortcut"
+        window.appearance = NSAppearance(named: .aqua)
         window.minSize = NSSize(width: 480, height: 620)
         window.isReleasedWhenClosed = false
         mainWeb = makeWeb(overlay: false)

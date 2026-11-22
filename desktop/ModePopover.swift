@@ -27,6 +27,7 @@ final class ModePopoverController: NSViewController {
 
     override func loadView() {
         let root = NSVisualEffectView(frame: NSRect(x: 0, y: 0, width: 340, height: 410))
+        root.appearance = NSAppearance(named: .aqua)
         root.material = .popover
         root.blendingMode = .behindWindow
         let title = NSTextField(labelWithString: "Figma Mode")

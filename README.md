@@ -1,6 +1,6 @@
 # Shortcut
 
-Use familiar Figma shortcuts in Illustrator or Photoshop. **Learning** shows a hint; **Direct remap** sends supported target shortcuts. The app has three views: **Recent history**, **Achievements**, and **Settings**. Choose the mode above the app selector, then save the app choice. Search, Home and Saved are removed; completed first tries live in Achievements.
+Use familiar Figma shortcuts in Illustrator or Photoshop. **Learning** shows a hint; **Direct remap** sends supported target shortcuts. The main interface uses a white daylight palette with purple accents; learning and remap notification styling stays independent. The app has three views: **Recent history**, **Achievements**, and **Settings**. Choose the mode above the app selector, then save the app choice. Search, Home and Saved are removed; completed first tries live in Achievements.
 
 ## Run
 
@@ -44,7 +44,7 @@ Photoshop retains its earlier 10-action catalog (9 executable/shared, one unavai
 
 Direct remap records known successful submissions and shared chords, grouped by local date/action with count and time. Expanding a row shows the actual source/target snapshot, including the alias used. The latest 500 uses are retained. Manual/failed/cancelled actions, generated substeps, repeats, unknown keys and protected typing are excluded.
 
-Learning keeps one target chord visible until it is matched or dismissed. Multi-step shortcuts reveal the next chord as each step is matched. Every practice gets in-card medal feedback, followed by one or two short sentences and a folding exit; the first completion alone creates an achievement. Closing, Escape, mode/pair changes and pause clear tracking. It records a shortcut match, not mastery or a proven document edit. Hover/focus pauses automatic dismissal. Direct remap uses a smaller version of the same surface and leaves in about two seconds, without a learning/completion step. The existing white/purple palette is retained. Existing lookup records remain stored for compatibility but are not converted into achievements or usage.
+Learning keeps one target chord visible until it is matched or dismissed. Multi-step shortcuts reveal the next chord as each step is matched. Every practice gets in-card medal feedback, followed by one or two short sentences and a folding exit; the first completion alone creates an achievement. The panel grows to show the explanation without scrolling, then automatically folds away after reading time. Closing, Escape, mode/pair changes and pause clear tracking. It records a shortcut match, not mastery or a proven document edit. Keyboard focus inside the notice pauses dismissal; incidental mouse hover does not. Direct remap uses a smaller version of the same surface and leaves in about two seconds, without a learning/completion step. The existing white/purple palette is retained. Existing lookup records remain stored for compatibility but are not converted into achievements or usage.
 
 Reset data asks for confirmation. It clears local stored activity, achievements and preferences. Closing the native window leaves its menu-bar app running; quit from the app menu to stop it.
 
