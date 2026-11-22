@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import type { Card, Combo } from '@/lib/deck'
 import { parseSequence } from '@/lib/deck'
 import { AchievementBadge } from './AchievementBadge'
@@ -26,24 +26,28 @@ export function ShortcutNotice({ card, pressed, phase = 'waiting', completed = f
     : done && card ? learningMessage(card) : !target ? card?.noMatchAlternative ?? 'No shortcut in this collection.' : null
   const supportsPopover = topLayer && 'showPopover' in HTMLElement.prototype
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = ref.current
     if (!element) return
     if (supportsPopover) element.showPopover()
     if (!onMeasure) return
-    const measure = () => onMeasure(Math.ceil(element.getBoundingClientRect().height))
+    // The panel's old viewport can cap this popover's rendered height. Measure
+    // its overflowing content as well, otherwise the panel can never grow.
+    const measure = () => {
+      const style = getComputedStyle(element)
+      const borders = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
+      onMeasure(Math.ceil(Math.max(element.offsetHeight, element.scrollHeight + borders)))
+    }
     const observer = new ResizeObserver(measure)
     observer.observe(element); measure()
     return () => observer.disconnect()
-  }, [supportsPopover, onMeasure])
+  }, [supportsPopover, onMeasure, done, message, step])
 
   return <article ref={ref} popover={supportsPopover ? 'manual' : undefined}
     className={`shortcut-hint learn-notice${done ? ' is-complete' : ''}${phase === 'leaving' ? ' is-leaving' : ''}${remap ? ' is-remap' : ''}`}
     aria-label={`${card?.action ?? 'Shortcut'} ${remap ? 'notification' : 'learning prompt'}`}
-    onPointerEnter={(event) => { if (event.pointerType === 'mouse') onInteraction?.(true) }}
-    onPointerLeave={(event) => { if (event.pointerType === 'mouse') onInteraction?.(event.currentTarget.contains(document.activeElement)) }}
     onFocusCapture={() => onInteraction?.(true)}
-    onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) onInteraction?.(event.currentTarget.matches(':hover')) }}>
+    onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) onInteraction?.(false) }}>
     <header className="learn-notice-top">
       <p>{!done && <>You pressed <span>{comboLabel(pressed)}</span></>}</p>
       {!successfulRemap && <button type="button" onClick={onClose} aria-label="Dismiss shortcut notification"><X size={16} aria-hidden="true" /></button>}

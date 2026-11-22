@@ -25,11 +25,15 @@ const EXAMPLES: Example[] = [
 function LearningNotice({ example, phase, onDismiss, onInteraction }: {
   example: Example; phase: Phase; onDismiss: () => void; onInteraction: (active: boolean) => void
 }) {
+  // Optional constrained-viewport check uses the real popover and measurement.
+  const panelCheck = new URLSearchParams(window.location.search).has('panel')
+  const [panelHeight, setPanelHeight] = useState(0)
+  const measure = useCallback((height: number) => setPanelHeight(height + 32), [])
   const id = example.id === 'artboard' ? 'frame' : example.id === 'outline' ? 'outline-stroke' : example.id
   const card = DECKS.find((deck) => deck.to === 'illustrator')?.cards.find((item) => item.id === id) ?? null
-  return <ShortcutNotice card={card} pressed={parseCombo(card?.fromKeys ?? example.pressed)}
+  return <div className="review-notice-wrapper" data-panel-height={panelHeight || undefined}><ShortcutNotice card={card} pressed={parseCombo(card?.fromKeys ?? example.pressed)}
     phase={phase === 'hidden' ? 'waiting' : phase} completed={phase === 'complete' || phase === 'leaving'}
-    onClose={onDismiss} onInteraction={onInteraction} />
+    onClose={onDismiss} onInteraction={onInteraction} topLayer={panelCheck} onMeasure={panelCheck ? measure : undefined} /></div>
 }
 
 export default function LearningPreview() {
@@ -74,7 +78,7 @@ export default function LearningPreview() {
   }, [phase, example, complete, dismiss])
   useEffect(() => {
     if (!playing || interacting || phase !== 'complete') return
-    // Leave time to read the newly revealed difference; hovering/focusing pauses it.
+    // Leave time to read the newly revealed difference; keyboard focus pauses it.
     const timer = window.setTimeout(() => setPhase('leaving'), 6500)
     return () => window.clearTimeout(timer)
   }, [playing, interacting, phase])
@@ -128,7 +132,7 @@ export default function LearningPreview() {
           <div className="review-state-controls">
             <button type="button" aria-pressed={phase === 'waiting'} onClick={reset}><span>01</span>等待</button>
             <button type="button" disabled={!example.target} aria-pressed={phase === 'complete'}
-              onClick={() => { setPhase('complete'); setPlaying(false); setAnnouncement(`${example.action} completed. ${example.difference}`) }}><span>02</span>完成</button>
+              onClick={() => { setPhase('complete'); setPlaying(true); setAnnouncement(`${example.action} completed. ${example.difference}`) }}><span>02</span>完成</button>
             <button type="button" disabled={!example.target} aria-pressed={phase === 'leaving' || phase === 'hidden'}
               onClick={() => { setPhase('leaving'); setPlaying(false) }}><span>03</span>收起</button>
           </div>
