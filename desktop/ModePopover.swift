@@ -1,5 +1,35 @@
 import AppKit
 
+/// Runtime lookup keeps the public macOS 26 glass API usable with the older
+/// command-line SDK, without linking private glass variants or filtering text.
+private func makeModeGlassSurface() -> (content: NSView, surface: NSView) {
+    let frame = NSRect(x: 0, y: 0, width: 288, height: 256)
+    let content = NSView(frame: frame)
+    content.autoresizingMask = [.width, .height]
+    if #available(macOS 26.0, *), let glassClass = NSClassFromString("NSGlassEffectView") as? NSView.Type {
+        let glass = glassClass.init(frame: frame)
+        let setters = ["setStyle:", "setCornerRadius:", "setContentView:"]
+        if setters.allSatisfy({ glass.responds(to: NSSelectorFromString($0)) }) {
+            // Public NSGlassEffectViewStyle: regular = 0, clear = 1.
+            glass.setValue(NSNumber(value: 1), forKey: "style")
+            glass.setValue(NSNumber(value: 12), forKey: "cornerRadius")
+            glass.setValue(content, forKey: "contentView")
+            glass.appearance = NSAppearance(named: .aqua)
+            return (content, glass)
+        }
+    }
+    let fallback = NSVisualEffectView(frame: frame)
+    fallback.material = .popover
+    fallback.blendingMode = .behindWindow
+    fallback.state = .active
+    fallback.appearance = NSAppearance(named: .aqua)
+    fallback.wantsLayer = true
+    fallback.layer?.cornerRadius = 12
+    fallback.layer?.masksToBounds = true
+    fallback.addSubview(content)
+    return (content, fallback)
+}
+
 private final class ModeSwitch: NSSwitch {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
@@ -32,8 +62,8 @@ private final class ModeChoice: NSButton {
     func select(_ selected: Bool) {
         state = selected ? .on : .off
         selectedMark.isHidden = !selected
-        layer?.backgroundColor = NSColor(white: selected ? 0.86 : 1, alpha: selected ? 0.55 : 0.28).cgColor
-        layer?.borderColor = NSColor(white: selected ? 0.50 : 0.70, alpha: selected ? 0.65 : 0.35).cgColor
+        layer?.backgroundColor = NSColor(white: selected ? 0.75 : 1, alpha: selected ? 0.18 : 0.10).cgColor
+        layer?.borderColor = NSColor(white: selected ? 0.40 : 0.60, alpha: selected ? 0.45 : 0.25).cgColor
         layer?.borderWidth = selected ? 2 : 1
         setAccessibilityValue(selected ? "Selected" : "Not selected")
     }
@@ -60,17 +90,7 @@ final class ModePopoverController: NSViewController {
     required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
 
     override func loadView() {
-        let root = NSVisualEffectView(frame: NSRect(x: 0, y: 0, width: 288, height: 256))
-        root.material = .menu
-        root.blendingMode = .behindWindow
-        root.state = .active
-        root.appearance = NSAppearance(named: .aqua)
-        root.wantsLayer = true
-        root.layer?.backgroundColor = NSColor.clear.cgColor
-        root.layer?.cornerRadius = 12
-        root.layer?.masksToBounds = true
-        root.layer?.borderColor = NSColor(white: 0.6, alpha: 0.25).cgColor
-        root.layer?.borderWidth = 1
+        let (root, surface) = makeModeGlassSurface()
         let title = NSTextField(labelWithString: "Figma Mode")
         title.font = .systemFont(ofSize: 17, weight: .semibold)
         modeSwitch.target = self; modeSwitch.action = #selector(changed)
@@ -109,10 +129,10 @@ final class ModePopoverController: NSViewController {
         shortcutRow.heightAnchor.constraint(equalToConstant: 24).isActive = true
         keyboard.widthAnchor.constraint(equalToConstant: 18).isActive = true
 
-        let open = NSButton(title: "Open Shortcut", target: self, action: #selector(openApp))
+        let open = NSButton(title: "Open Crosskey", target: self, action: #selector(openApp))
         open.isBordered = false; open.wantsLayer = true
-        open.layer?.backgroundColor = NSColor(white: 1, alpha: 0.3).cgColor
-        open.layer?.borderColor = NSColor(white: 0.65, alpha: 0.35).cgColor
+        open.layer?.backgroundColor = NSColor(white: 1, alpha: 0.12).cgColor
+        open.layer?.borderColor = NSColor(white: 0.55, alpha: 0.25).cgColor
         open.layer?.borderWidth = 1
         open.layer?.cornerRadius = 10
         open.contentTintColor = NSColor(white: 0.18, alpha: 1)
@@ -136,7 +156,7 @@ final class ModePopoverController: NSViewController {
             open.widthAnchor.constraint(equalTo: stack.widthAnchor),
             issueLabel.widthAnchor.constraint(equalTo: stack.widthAnchor),
         ])
-        view = root
+        view = surface
         preferredContentSize = NSSize(width: 288, height: 256)
     }
 
@@ -185,7 +205,7 @@ final class ModePanel {
     var containsMouse: Bool { panel.frame.contains(NSEvent.mouseLocation) }
 
     init() {
-        panel.title = "Shortcut modes"
+        panel.title = "Crosskey modes"
         panel.level = .popUpMenu
         panel.isOpaque = false; panel.backgroundColor = .clear; panel.hasShadow = true
         panel.hidesOnDeactivate = false; panel.isReleasedWhenClosed = false

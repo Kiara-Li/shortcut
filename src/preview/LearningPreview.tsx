@@ -1,5 +1,6 @@
 import { Check, CornerDownLeft, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { BrandMark } from '@/components/BrandMark'
 import { ShortcutNotice } from '@/components/ShortcutNotice'
 import { DECKS, parseCombo } from '@/lib/deck'
 import './learning-preview.css'
@@ -61,7 +62,7 @@ export default function LearningPreview() {
   }
 
   useEffect(() => {
-    document.title = 'Learning · Design preview'
+    document.title = 'Learning · Crosskey preview'
   }, [])
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -96,7 +97,7 @@ export default function LearningPreview() {
 
   return <main className="learning-review">
     <header className="review-header">
-      <a href={`${window.location.pathname}#/settings`} className="review-wordmark">shortcut<span aria-hidden="true">.</span></a>
+      <a href={`${window.location.pathname}#/settings`} className="review-wordmark"><BrandMark />Crosskey</a>
       <span className="review-status"><i /> Design preview</span>
     </header>
     <div className="review-layout">

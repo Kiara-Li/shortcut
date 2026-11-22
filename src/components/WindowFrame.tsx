@@ -1,13 +1,13 @@
-import { Command } from 'lucide-react'
+import { BrandMark } from './BrandMark'
 import type { ReactNode } from 'react'
 import { isDesktop } from '@/bridge/desktop'
 
 export function WindowFrame({ title, children }: { title: string; children: ReactNode }) {
   return <section className="app-page" aria-label={title}>
     <header className="app-header">
-      <a href="#/settings" className="app-brand" aria-label="Shortcut settings">
-        <span className="brand-mark"><Command size={19} strokeWidth={1.8} aria-hidden="true" /></span>
-        Shortcut
+      <a href="#/settings" className="app-brand" aria-label="Crosskey settings">
+        <BrandMark />
+        Crosskey
       </a>
       {!isDesktop && <span className="preview-label">Web preview</span>}
     </header>

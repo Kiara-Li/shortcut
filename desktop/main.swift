@@ -153,7 +153,7 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 480, height: 830),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        window.title = "Shortcut"
+        window.title = "Crosskey"
         window.appearance = NSAppearance(named: .aqua)
         window.minSize = NSSize(width: 480, height: 620)
         window.isReleasedWhenClosed = false
@@ -174,11 +174,11 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let appMenu = NSMenu()
         let rootItem = NSMenuItem()
         let commands = NSMenu()
-        commands.addItem(withTitle: "About Shortcut", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        commands.addItem(withTitle: "About Crosskey", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         let modeControls = commands.addItem(withTitle: "Mode controls", action: #selector(showModeControl), keyEquivalent: "")
         modeControls.target = self
         commands.addItem(.separator())
-        commands.addItem(withTitle: "Quit Shortcut", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        commands.addItem(withTitle: "Quit Crosskey", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         rootItem.submenu = commands
         appMenu.addItem(rootItem)
         // Native edit menu gives WKWebView standard copy/paste/select commands.
@@ -193,7 +193,10 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         menuItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         menuItem.button?.title = "Off"
         menuItem.button?.font = .monospacedSystemFont(ofSize: 12, weight: .semibold)
-        menuItem.button?.image = NSImage(systemSymbolName: "keyboard", accessibilityDescription: nil)
+        let brandImage = Bundle.main.url(forResource: "CrosskeyMenu", withExtension: "png").flatMap { NSImage(contentsOf: $0) }
+        brandImage?.size = NSSize(width: 18, height: 18)
+        brandImage?.isTemplate = true
+        menuItem.button?.image = brandImage ?? NSImage(systemSymbolName: "keyboard", accessibilityDescription: nil)
         menuItem.button?.imagePosition = .imageLeading
         menuItem.button?.target = self
         menuItem.button?.action = #selector(statusItemClicked)
@@ -220,12 +223,12 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         }
         shortcutItem.submenu = shortcuts
         menu.addItem(.separator())
-        let show = menu.addItem(withTitle: "Open Shortcut", action: #selector(showSettings), keyEquivalent: "")
+        let show = menu.addItem(withTitle: "Open Crosskey", action: #selector(showSettings), keyEquivalent: "")
         show.target = self
         let pause = menu.addItem(withTitle: "Pause / resume listening", action: #selector(togglePause), keyEquivalent: "")
         pause.target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Shortcut", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: "Quit Crosskey", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         modeMenu = menu
         modePopover.contentViewController = modePopoverContent
         // New key name: the switch default changed to triple-Command on Nov 19.
@@ -387,7 +390,7 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             return app.handle(type, event)
         }, userInfo: Unmanaged.passUnretained(self).toOpaque())
         guard let tap = tap else {
-            tapError = "macOS could not start the event filter. Reopen Shortcut after enabling Accessibility."
+            tapError = "macOS could not start the event filter. Reopen Crosskey after enabling Accessibility."
             return
         }
         tapError = nil
@@ -732,7 +735,7 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         // Show when text protection is holding shortcuts back, so a stuck state is visible (Esc clears it).
         menuItem.button?.title = !figmaMode ? "Off" : status["inputProtected"] as? Bool == true ? "On · Text" : "On"
         menuItem.button?.toolTip = reason
-        menuItem.button?.setAccessibilityLabel("Shortcut: " + reason)
+        menuItem.button?.setAccessibilityLabel("Crosskey: " + reason)
         nativeModeItem.title = "Figma Mode: Off — Original shortcuts"
         figmaModeItem.title = "Figma Mode: On — \(interactionMode.label)"
         nativeModeItem.state = figmaMode ? .off : .on

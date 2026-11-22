@@ -17,7 +17,7 @@
 .learning-review button { font: inherit; cursor: pointer; }
 .learning-review :is(button, a, [tabindex]):focus-visible { outline: 3px solid var(--learn-purple); outline-offset: 4px; }
 .review-header { display: flex; align-items: center; justify-content: space-between; min-height: 100px; max-width: 1320px; margin: auto; border-bottom: 1px solid var(--learn-line); }
-.review-wordmark { font-size: 23px; letter-spacing: -1px; font-weight: 750; text-decoration: none; color: inherit; }
+.review-wordmark { display: inline-flex; align-items: center; gap: 8px; font-size: 23px; letter-spacing: -1px; font-weight: 750; text-decoration: none; color: inherit; }
 .review-wordmark > span { color: var(--learn-purple); }
 .review-status { display: flex; align-items: center; gap: 8px; color: var(--learn-muted); font-size: 12px; }
 .review-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--learn-purple); }

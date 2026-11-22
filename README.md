@@ -1,4 +1,4 @@
-# Shortcut
+# Crosskey
 
 Use familiar Figma shortcuts in Illustrator or Photoshop. **Learning** shows a hint; **Remapping** sends supported target shortcuts. The main interface uses a white daylight palette with purple accents; learning and remap notification styling stays independent. The app has three views: **Recent history**, **Achievements**, and **Settings**. Choose the mode above the app selector, then save the app choice. Search, Home and Saved are removed; completed first tries live in Achievements.
 
@@ -17,9 +17,9 @@ For the macOS app:
 npm run desktop
 ```
 
-This compiles `desktop/build/Shortcut.app` and opens it. Enable Accessibility for that app when macOS requests it. Rebuilding an ad-hoc-signed app can require renewing its permission. `npm run desktop:build -- --staging` instead creates `desktop/build/staging/Shortcut Preview.app`, with its own bundle identity, Accessibility entry and local data. This keeps the review build separate from the existing application's binary, permission record and activity.
+This compiles `desktop/build/Crosskey.app` and opens it. Enable Accessibility for that app when macOS requests it. Rebuilding an ad-hoc-signed app can require renewing its permission. `npm run desktop:build -- --staging` instead creates `desktop/build/staging/Crosskey Preview.app`, with its own bundle identity, Accessibility entry and local data. This keeps the review build separate from the existing application's binary, permission record and activity.
 
-The menu-bar control uses a plain rectangular panel: on/off, the selected app, side-by-side Learning and Remapping choices, the toggle shortcut, and Open Shortcut. Click outside or press Escape to close it. Open Shortcut resets the main content area to 480 × 830 points; resizing remains available.
+The menu-bar control uses a compact rectangular panel: on/off, the selected app, side-by-side Learning and Remapping choices, the toggle shortcut, and Open Crosskey. macOS 26 uses the public clear glass surface; older systems fall back to popover vibrancy. Click outside or press Escape to close it. Open Crosskey resets the main content area to 480 × 830 points; resizing remains available.
 
 The browser previews the interface and stores local preferences. It cannot intercept another application’s input or create real native usage history. Native preferences/history use macOS UserDefaults and are separate from browser localStorage. No backend or account is used.
 
@@ -76,3 +76,5 @@ The static [GitHub Pages workflow](.github/workflows/deploy.yml) keeps the autom
 - `desktop/main.swift` — native app, permissions, menu bar and React bridge.
 
 Historical research/decisions remain in [shortcut-reference.md](docs/shortcut-reference.md), [decision-log.md](docs/decision-log.md) and [user-test.md](docs/user-test.md). Their earlier UI descriptions and coverage counts are historical; the current baseline is linked above. Original Figma exports under `11/` are preserved.
+
+Brand assets come from `src/assets/crosskey.png`. Run `xcrun swift scripts/export-brand.swift` to regenerate the web and native icons with a 10% transparent inset on each side. The main interface and Dock use the supplied colors; the menu bar uses its silhouette as a system-tinted template. Crosskey retains the existing bundle IDs and storage keys so renaming does not start a separate data store.

@@ -28,12 +28,13 @@ html {
 .brand-mark {
   display: grid;
   place-items: center;
-  inline-size: 32px;
-  block-size: 32px;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 4px;
+  flex-shrink: 0;
   border-radius: var(--radius-icon);
-  background: var(--color-brand);
-  color: var(--color-brand-ink);
 }
+.brand-mark img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
 .preview-label {
   color: var(--color-window-title);
   font-size: var(--text-small);
