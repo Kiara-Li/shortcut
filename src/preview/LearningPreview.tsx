@@ -1,0 +1,141 @@
+import { Check, CornerDownLeft, RotateCcw } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ShortcutNotice } from '@/components/ShortcutNotice'
+import { DECKS, parseCombo } from '@/lib/deck'
+import './learning-preview.css'
+
+type Phase = 'waiting' | 'complete' | 'leaving' | 'hidden'
+type Example = {
+  id: string; action: string; pressed: string; target: string | null
+  code?: string; shift?: boolean; difference: string; detail: string; alternative?: string
+}
+const EXAMPLES: Example[] = [
+  { id: 'scale', action: 'Scale', pressed: 'K', target: 'S', code: 'KeyS',
+    difference: 'Strokes scale only with “Scale Strokes & Effects” on. Figma scales them automatically.',
+    detail: 'Select an object, press S, then drag to resize. Click once before dragging to change the origin.' },
+  { id: 'artboard', action: 'Artboard', pressed: 'F', target: '⇧ O', code: 'KeyO', shift: true,
+    difference: 'Artboards define an area, not a container. No auto layout or nested layers.',
+    detail: 'A Figma frame contains layers. An Illustrator artboard sets the design area without changing the layer hierarchy.' },
+  { id: 'outline', action: 'Outline stroke', pressed: '⌘ ⌥ O', target: null,
+    difference: 'Figma uses one command for strokes and text. Illustrator separates them.',
+    detail: 'For text, use Type → Create Outlines. For strokes, use Object → Path → Outline Stroke.',
+    alternative: 'Object → Path → Outline Stroke' },
+]
+
+function LearningNotice({ example, phase, onDismiss, onInteraction }: {
+  example: Example; phase: Phase; onDismiss: () => void; onInteraction: (active: boolean) => void
+}) {
+  const id = example.id === 'artboard' ? 'frame' : example.id === 'outline' ? 'outline-stroke' : example.id
+  const card = DECKS.find((deck) => deck.to === 'illustrator')?.cards.find((item) => item.id === id) ?? null
+  return <ShortcutNotice card={card} pressed={parseCombo(card?.fromKeys ?? example.pressed)}
+    phase={phase === 'hidden' ? 'waiting' : phase} completed={phase === 'complete' || phase === 'leaving'}
+    onClose={onDismiss} onInteraction={onInteraction} />
+}
+
+export default function LearningPreview() {
+  const [exampleId, setExampleId] = useState('scale')
+  const [phase, setPhase] = useState<Phase>('waiting')
+  const [playing, setPlaying] = useState(false)
+  const [interacting, setInteracting] = useState(false)
+  const [announcement, setAnnouncement] = useState('')
+  const replay = useRef<HTMLButtonElement>(null)
+  const noticeRegion = useRef<HTMLDivElement>(null)
+  const example = EXAMPLES.find((item) => item.id === exampleId)!
+
+  const dismiss = useCallback(() => {
+    if (noticeRegion.current?.contains(document.activeElement)) replay.current?.focus()
+    setPhase('hidden'); setPlaying(false); setInteracting(false)
+    setAnnouncement('Learning prompt dismissed.')
+  }, [])
+  const complete = useCallback(() => {
+    setPhase('complete'); setPlaying(true)
+    setAnnouncement(`${example.action} completed. ${example.difference}`)
+  }, [example])
+  const reset = () => {
+    setPhase('waiting'); setPlaying(false); setInteracting(false)
+    setAnnouncement(`${example.action}. Press ${example.target ?? 'no direct shortcut'}.`)
+  }
+
+  useEffect(() => {
+    document.title = 'Learning · Design preview'
+  }, [])
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      // Preview keyboard input stays in this page and never reaches native bridging.
+      if (event.target instanceof Element && event.target.closest('input, select, textarea, [contenteditable="true"]')) return
+      if (event.key === 'Escape') { dismiss(); return }
+      if (phase !== 'waiting' || !example.target || event.repeat || event.isComposing) return
+      if (event.code === example.code && event.shiftKey === !!example.shift && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.preventDefault(); complete()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [phase, example, complete, dismiss])
+  useEffect(() => {
+    if (!playing || interacting || phase !== 'complete') return
+    // Leave time to read the newly revealed difference; hovering/focusing pauses it.
+    const timer = window.setTimeout(() => setPhase('leaving'), 6500)
+    return () => window.clearTimeout(timer)
+  }, [playing, interacting, phase])
+  useEffect(() => {
+    if (phase !== 'leaving') return
+    // State completion never depends on animationend: reduced motion works too.
+    const timer = window.setTimeout(dismiss, 560)
+    return () => window.clearTimeout(timer)
+  }, [phase, dismiss])
+
+  const chooseExample = (id: string) => {
+    setExampleId(id); setPhase('waiting'); setPlaying(false); setInteracting(false)
+    setAnnouncement('')
+  }
+
+  return <main className="learning-review">
+    <header className="review-header">
+      <a href={`${window.location.pathname}#/settings`} className="review-wordmark">shortcut<span aria-hidden="true">.</span></a>
+      <span className="review-status"><i /> Design preview</span>
+    </header>
+    <div className="review-layout">
+      <aside className="review-sidebar">
+        <p className="review-eyebrow">LEARNING</p>
+        <h1>学习提示</h1>
+        <fieldset className="review-examples">
+          <legend>示例</legend>
+          {EXAMPLES.map((item) => <button type="button" key={item.id} aria-pressed={item.id === exampleId}
+            onClick={() => chooseExample(item.id)}><span>{item.action}</span><span className="review-choice-dot" /></button>)}
+        </fieldset>
+        <div className="review-note">
+          <span className="review-note-line" />
+          <p>与 App 共用通知组件。</p>
+        </div>
+      </aside>
+
+      <section className="review-main" aria-label="Learning notification preview">
+        <div className="review-stage-heading"><span>Figma <span aria-hidden="true">→</span> Illustrator</span><span>通知 · 360 px</span></div>
+        <div className="review-stage" tabIndex={0} aria-label={`交互预览。${example.target ? `按 ${example.target} 体验完成反馈。` : '此动作没有直接快捷键。'}`}>
+          <div className="review-stage-label" aria-hidden="true"><span /><span />WORKSPACE</div>
+          <div className="review-notice-position" ref={noticeRegion} role="region" aria-label="Learning notifications">
+            {phase !== 'hidden' && <LearningNotice key={example.id} example={example} phase={phase} onDismiss={dismiss} onInteraction={setInteracting} />}
+          </div>
+          <div className="review-stage-caption">
+            {phase === 'hidden' ? <><Check size={18} /><span>回到工作，不多一步。</span></>
+              : example.target ? <><CornerDownLeft size={18} /><span>点击空白处，再按 <strong>{example.target}</strong> 体验</span></>
+                : <><span className="review-caption-dot" /><span>没有可验证的按键，就不显示“学会了”。</span></>}
+          </div>
+        </div>
+
+        <div className="review-playback" aria-label="Preview state controls">
+          <div className="review-state-controls">
+            <button type="button" aria-pressed={phase === 'waiting'} onClick={reset}><span>01</span>等待</button>
+            <button type="button" disabled={!example.target} aria-pressed={phase === 'complete'}
+              onClick={() => { setPhase('complete'); setPlaying(false); setAnnouncement(`${example.action} completed. ${example.difference}`) }}><span>02</span>完成</button>
+            <button type="button" disabled={!example.target} aria-pressed={phase === 'leaving' || phase === 'hidden'}
+              onClick={() => { setPhase('leaving'); setPlaying(false) }}><span>03</span>收起</button>
+          </div>
+          <button type="button" className="review-replay" ref={replay} onClick={reset}><RotateCcw size={15} />重新体验</button>
+        </div>
+      </section>
+    </div>
+    <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">{announcement}</p>
+  </main>
+}

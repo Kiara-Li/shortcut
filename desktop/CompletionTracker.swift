@@ -74,11 +74,13 @@ struct CompletionTracker {
         guard candidate != nil, now <= expiresAt, index < steps.count else { return nil }
         return steps[index]
     }
-    mutating func arm(_ card: LearningCard?, alreadyUnlocked: Bool, now: TimeInterval) {
+    var completedSteps: Int { index }
+
+    mutating func arm(_ card: LearningCard?, now: TimeInterval, timeout: TimeInterval? = 120) {
         clear()
-        guard let card = card, !alreadyUnlocked, let target = card.toKeys,
+        guard let card = card, let target = card.toKeys,
               let parsed = ShortcutStep.sequence(target) else { return }
-        candidate = card; steps = parsed; expiresAt = now + 120
+        candidate = card; steps = parsed; expiresAt = timeout.map { now + $0 } ?? .infinity
     }
     mutating func observe(keyCode: Int64, flags: CGEventFlags, keyDown: Bool,
                           repeated: Bool, eligible: Bool, now: TimeInterval) -> LearningCard? {

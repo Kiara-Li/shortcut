@@ -100,10 +100,13 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     private var celebrationReady = false
     private var pendingAchievement: [String: Any]?
     private var celebrationTimer: Timer?
+    private var learningCardID: String?
+    private var learningSession = 0
     private var completion = CompletionTracker()
     private var catalog: [LearningCard] = []
     private var overlayReady = false
     private var pendingCard: [String: Any]?
+    private var hintWidth: CGFloat = 392
     private var hintScreen: NSScreen?
     private var target: String { (state["pair"] as? [String: String])?["to"] ?? "photoshop" }
 
@@ -323,7 +326,7 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         case "setHintHeight":
             guard message.webView === cardWeb, let height = value as? Double, height.isFinite,
                   let screen = hintScreen else { return }
-            panel.setFrame(HintPlacement.frame(in: screen.visibleFrame, height: CGFloat(height)), display: true)
+            panel.setFrame(HintPlacement.frame(in: screen.visibleFrame, height: CGFloat(height), width: hintWidth), display: true)
         case "showCard":
             guard let request = value as? [String: Any], let source = request["source"] as? String,
                   source == "saved" || source == "search" else { return }
@@ -484,12 +487,21 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
                 _ = followThrough.observe(keyCode: code, flags: event.flags, keyDown: type == .keyDown,
                     repeated: event.getIntegerValueField(.keyboardEventAutorepeat) != 0, eligible: inTarget, now: now)
             }
-            if interactionMode == .learn && figmaMode && !paused && !protected && !IsSecureEventInputEnabled(),
-               let learned = completion.observe(keyCode: event.getIntegerValueField(.keyboardEventKeycode), flags: event.flags,
-                   keyDown: type == .keyDown, repeated: event.getIntegerValueField(.keyboardEventAutorepeat) != 0,
-                   eligible: ShortcutPolicy.isTarget(active?.bundleIdentifier, target: target),
-                   now: Date().timeIntervalSince1970) {
-                DispatchQueue.main.async { self.unlock(learned) }
+            if interactionMode == .learn && figmaMode && !paused && !protected && !IsSecureEventInputEnabled() {
+                let previousStep = completion.completedSteps
+                let learned = completion.observe(keyCode: code, flags: event.flags,
+                    keyDown: type == .keyDown, repeated: event.getIntegerValueField(.keyboardEventAutorepeat) != 0,
+                    eligible: inTarget, now: now)
+                let session = learningSession
+                if let learned = learned {
+                    DispatchQueue.main.async { self.completeLearning(learned, session: session) }
+                } else if completion.completedSteps != previousStep {
+                    let step = completion.completedSteps
+                    DispatchQueue.main.async {
+                        guard self.learningSession == session, let cardID = self.learningCardID else { return }
+                        self.emit(self.cardWeb, "learningStep", ["cardId": cardID, "session": session, "step": step])
+                    }
+                }
             }
             // The target shortcut must still reach Photoshop/Illustrator unchanged.
             return Unmanaged.passUnretained(event)
@@ -569,8 +581,9 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         }
         let screen = screenForHint()
         hintScreen = screen
-        panel.ignoresMouseEvents = true
-        panel.setFrame(HintPlacement.frame(in: screen.visibleFrame, height: 128), display: true)
+        panel.ignoresMouseEvents = result == "sent"
+        hintWidth = 332
+        panel.setFrame(HintPlacement.frame(in: screen.visibleFrame, height: 180, width: hintWidth), display: true)
         let request: [String: Any] = ["pressed": combo.json, "at": NSNull(), "source": "remap", "remapResult": result]
         if overlayReady { emit(cardWeb, "card", request) } else { pendingCard = request }
         panel.orderFrontRegardless()
@@ -578,13 +591,15 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
     private func showCard(_ request: [String: Any]) {
         guard state["pair"] is [String: Any] else { return }
+        learningSession += 1
         armAchievement(request)
         panel.ignoresMouseEvents = false
         let screen = screenForHint()
         hintScreen = screen
-        panel.setFrame(HintPlacement.frame(in: screen.visibleFrame, height: 220), display: true)
+        hintWidth = 392
+        panel.setFrame(HintPlacement.frame(in: screen.visibleFrame, height: 220, width: hintWidth), display: true)
         // One consistent screen corner. Request pointer positions are deliberately ignored.
-        var next = request; next["at"] = NSNull()
+        var next = request; next["at"] = NSNull(); next["session"] = learningSession
         if overlayReady { emit(cardWeb, "card", next) } else { pendingCard = next }
         panel.orderFrontRegardless()
         // React owns auto-hide; expanded/hovered/focused hints remain available for reading.
@@ -643,33 +658,24 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
                                 alt: pressed["alt"] as? Bool ?? false, ctrl: pressed["ctrl"] as? Bool ?? false)
         let from = (state["pair"] as? [String: String])?["from"] ?? "figma"
         let card = catalog.first { $0.from == from && $0.to == target && $0.intercept && $0.matches(step) }
-        let achievements = state["achievements"] as? [String: Any] ?? [:]
-        completion.arm(card, alreadyUnlocked: card.map { achievements[$0.id] != nil } ?? false, now: Date().timeIntervalSince1970)
+        learningCardID = card?.id
+        completion.arm(card, now: Date().timeIntervalSince1970, timeout: nil)
         // Keep target keys usable even for already-unlocked cards and source/target collisions.
-        followThrough.arm(card, alreadyUnlocked: false, now: Date().timeIntervalSince1970)
+        followThrough.arm(card, now: Date().timeIntervalSince1970, timeout: nil)
     }
 
-    private func unlock(_ card: LearningCard) {
-        guard card.to == target else { return }
+    private func completeLearning(_ card: LearningCard, session: Int) {
+        guard card.to == target, learningSession == session, learningCardID == card.id,
+              panel.isVisible, interactionMode == .learn, figmaMode, !paused else { return }
+        // Every practice gets feedback; only the first completion earns a stored achievement.
         var achievements = state["achievements"] as? [String: Any] ?? [:]
-        guard achievements[card.id] == nil else { return }
-        let entry: [String: Any] = ["cardId": card.id, "from": card.from, "to": card.to,
-                                  "unlockedAt": Date().timeIntervalSince1970 * 1000, "method": "shortcut"]
-        achievements[card.id] = entry
-        state["achievements"] = achievements
-        save()
-        hideCard()
-        emit(cardWeb, "dismiss", NSNull())
-        let cursor = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { NSMouseInRect(cursor, $0.frame, false) } ?? NSScreen.main!
-        celebrationPanel.setFrame(screen.frame, display: true)
-        if celebrationReady { emit(celebrationWeb, "achievement", entry) }
-        else { pendingAchievement = entry }
-        celebrationPanel.orderFrontRegardless()
-        celebrationTimer?.invalidate()
-        celebrationTimer = Timer.scheduledTimer(withTimeInterval: 4, repeats: false) { [weak self] _ in
-            self?.celebrationPanel.orderOut(nil)
+        if achievements[card.id] == nil {
+            achievements[card.id] = ["cardId": card.id, "from": card.from, "to": card.to,
+                "unlockedAt": Date().timeIntervalSince1970 * 1000, "method": "shortcut"]
+            state["achievements"] = achievements
+            save()
         }
+        emit(cardWeb, "learningComplete", ["cardId": card.id, "session": session])
     }
 
     private func updateModeKeys() {
@@ -763,7 +769,11 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         configureModeHotKey(key); refresh()
     }
 
-    private func hideCard() { panel?.orderOut(nil); pendingCard = nil }
+    private func hideCard() {
+        panel?.orderOut(nil); pendingCard = nil
+        learningSession += 1; learningCardID = nil
+        completion.clear(); followThrough.clear()
+    }
     @objc private func showSettings() { window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true) }
     @objc private func togglePause() { paused.toggle(); if paused { cancelRemaps(); hideCard(); completion.clear(); followThrough.clear() }; refresh() }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }

@@ -71,6 +71,8 @@ window.addEventListener('shortcut-native', (event) => {
     cardListeners.forEach((listener) => listener(message.value))
   } else if (message.type === 'achievement') {
     achievementListeners.forEach((listener) => listener(message.value))
+  } else if (message.type === 'learningComplete' || message.type === 'learningStep') {
+    window.dispatchEvent(new CustomEvent('shortcut-learning', { detail: message.value }))
   } else if (message.type === 'dismiss') {
     window.dispatchEvent(new Event('shortcut-dismiss'))
   } else if (message.type === 'details') {

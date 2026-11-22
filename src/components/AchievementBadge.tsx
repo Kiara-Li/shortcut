@@ -21,12 +21,12 @@ const ACTION_ICONS: Record<string, typeof Copy> = {
   'font-size-increase': Type, 'font-size-decrease': Type, 'swap-fill-stroke': Circle, join: PenTool,
 }
 
-export function AchievementBadge({ card, unlocked }: { card: Card; unlocked: boolean }) {
+export function AchievementBadge({ card, unlocked, showStatus = true }: { card: Card; unlocked: boolean; showStatus?: boolean }) {
   const Icon = ACTION_ICONS[card.id] ?? ICONS[card.fromKeys] ?? KeyboardFallback
   return <span className={`achievement-medal${unlocked ? ' is-unlocked' : ''}`} aria-hidden="true">
     <span className="medal-ribbons"><i /><i /></span>
     <span className="medal-rim"><span className="medal-face"><Icon size={36} strokeWidth={1.5} /></span></span>
-    <span className="medal-status">{unlocked ? <Check size={13} strokeWidth={3} /> : <LockKeyhole size={12} strokeWidth={2} />}</span>
+    {showStatus && <span className="medal-status">{unlocked ? <Check size={13} strokeWidth={3} /> : <LockKeyhole size={12} strokeWidth={2} />}</span>}
   </span>
 }
 

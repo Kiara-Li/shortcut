@@ -33,6 +33,8 @@ export interface ShowCardRequest {
   /** Where the request came from. 'saved' opens don't count as look-ups. */
   source: 'keyboard' | 'search' | 'saved' | 'remap'
   /** Native direct-mode feedback; sending keys does not prove a document edit. */
+  /** Native learning session prevents delayed completion of a replaced hint. */
+  session?: number
   remapResult?: 'sent' | 'unavailable' | 'cancelled' | 'busy'
 }
 

@@ -5,7 +5,7 @@ Reviewed 2026-11-19. This is a documented **Figma Design / macOS / US QWERTY** r
 The runtime catalog contains **159 actions**:
 
 - **55 executable/shared actions**: 28 translated actions and 27 shared chords. Tools are selected; drawing or dragging still follows. Shared chords pass through without generated input.
-- **81 manual / Figma-specific actions**: recognized canvas chords show an honest unavailable hint, with the Illustrator alternative in Learning details. Direct remap sends no substitute keys. These are **not automated mappings**.
+- **81 manual / Figma-specific actions**: recognized canvas chords show an honest unavailable hint, with the Illustrator alternative in the Learning notice. Direct remap sends no substitute keys. These are **not automated mappings**.
 - **23 contextual reference actions**: preserve native input. Examples include Return, Tab, Escape, page navigation, vector-edit-only controls, and source text-spacing chords with conflicting public documentation.
 - **16 held pointer gestures** are classified separately. The app never synthesizes a held modifier or drag from a key tap.
 
