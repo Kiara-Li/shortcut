@@ -1,4 +1,3 @@
-import { X } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import type { Card, Combo } from '@/lib/deck'
 import { parseSequence } from '@/lib/deck'
@@ -11,7 +10,7 @@ export type NoticePhase = 'waiting' | 'complete' | 'leaving'
 
 /** Shared visual surface for learning, quiet remaps, and the review page. */
 export function ShortcutNotice({ card, pressed, phase = 'waiting', completed = false, step = 0,
-  remap = false, result, onClose, onInteraction, onMeasure, topLayer = false }: {
+  remap = false, result, onInteraction, onMeasure, topLayer = false }: {
   card: Card | null; pressed: Combo; phase?: NoticePhase; completed?: boolean; step?: number
   remap?: boolean; result?: string; onClose: () => void
   onInteraction?: (active: boolean) => void; onMeasure?: (height: number) => void; topLayer?: boolean
@@ -43,15 +42,21 @@ export function ShortcutNotice({ card, pressed, phase = 'waiting', completed = f
     return () => observer.disconnect()
   }, [supportsPopover, onMeasure, done, message, step])
 
+  if (successfulRemap) return <article ref={ref} popover={supportsPopover ? 'manual' : undefined}
+    className={`remap-notice${phase === 'leaving' ? ' is-leaving' : ''}`}
+    aria-label={`${card?.action ?? 'Shortcut'}. ${comboSpoken(pressed)} to ${target ? comboSpoken(target) : ''}`}>
+    <strong>{card?.action ?? 'Shortcut'}</strong>
+    <span>{comboLabel(pressed)} <span aria-hidden="true">→</span> {target ? comboLabel(target) : ''}</span>
+  </article>
+
   return <article ref={ref} popover={supportsPopover ? 'manual' : undefined}
     className={`shortcut-hint learn-notice${done ? ' is-complete' : ''}${phase === 'leaving' ? ' is-leaving' : ''}${remap ? ' is-remap' : ''}`}
     aria-label={`${card?.action ?? 'Shortcut'} ${remap ? 'notification' : 'learning prompt'}`}
     onFocusCapture={() => onInteraction?.(true)}
     onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) onInteraction?.(false) }}>
-    <header className="learn-notice-top">
-      <p>{!done && <>You pressed <span>{comboLabel(pressed)}</span></>}</p>
-      {!successfulRemap && <button type="button" onClick={onClose} aria-label="Dismiss shortcut notification"><X size={16} aria-hidden="true" /></button>}
-    </header>
+    {!done && <header className="learn-notice-top">
+      <p>You pressed <span>{comboLabel(pressed)}</span></p>
+    </header>}
     <div className="learn-task">
       <h2 className={(card?.action.length ?? 0) > 12 ? 'is-long' : undefined}>{card?.action ?? 'Shortcut unavailable'}</h2>
       {target && <div className="learn-target-slot">

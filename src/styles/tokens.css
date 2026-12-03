@@ -1,5 +1,5 @@
 /*
- * Shared foundation, retaining the original dark / purple palette.
+ * Shared foundation. Daylight uses logo accents; notification paper stays white.
  * Spacing uses a 4px base. Update these values when the design spec arrives.
  * Components consume these directly or via Tailwind utilities in index.css.
  */
@@ -19,7 +19,7 @@
   --text-page-heading: clamp(1.875rem, 4vw, 2.25rem);
   --radius-control: 12px;
   --radius-nav: 24px;
-  --color-brand-hover: #7777ff;
+  --color-brand-hover: #5200d6;
   --color-mode-selected: #303047;
   --color-mode-edge: #53538c;
   --color-rail-border: #626080;
@@ -45,9 +45,9 @@
   --color-light-max: #00ca48;
 
   /* ---- Accent (purple) ---- */
-  --color-brand: #6767ff;
-  --color-brand-soft: #9999ff;
-  --color-brand-tint: #babaff;
+  --color-brand: #6500ff;
+  --color-brand-soft: #b787f2;
+  --color-brand-tint: #a57ed8;
   --color-brand-ink: #ffffff;
   --color-rail: #39384c;
   --color-rail-active: #1c1c1c;

@@ -20,7 +20,7 @@ export function Achievements({ deck }: { deck: Deck }) {
         <button type="button" className={`achievement-card${completed ? ' is-unlocked' : ''}`}
           aria-label={`${card.action.split(' → ')[0]}, ${completed ? 'unlocked' : 'locked'}. View shortcut`}
           onClick={() => bridge.showCard({ pressed: parseCombo(card.fromKeys), at: null, source: 'saved' })}>
-          <AchievementBadge card={card} unlocked={completed} />
+          <AchievementBadge card={card} unlocked={completed} showStatus={false} />
           <span className="achievement-title">{card.action.split(' → ')[0]}</span>
           {card.toKeys && <span className="achievement-keys"><KeySequence keys={card.toKeys} /></span>}
           {entry && <span className="achievement-date"><time dateTime={new Date(entry.unlockedAt).toISOString()}>{new Date(entry.unlockedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</time>{entry.method === 'self-reported' && <span aria-label="Marked as tried" title="Marked as tried">*</span>}</span>}

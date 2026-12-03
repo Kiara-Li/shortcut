@@ -98,22 +98,6 @@ html {
   outline: 2px solid var(--color-brand-tint);
   outline-offset: 4px;
 }
-.choice-check {
-  position: absolute;
-  inset-block-start: var(--space-3);
-  inset-inline-end: var(--space-3);
-  display: grid;
-  place-items: center;
-  inline-size: 22px;
-  block-size: 22px;
-  border: 1px solid var(--color-keycap-dark-border);
-  border-radius: var(--radius-pill);
-  color: var(--color-window);
-}
-.mode-choice:has(input:checked) .choice-check {
-  border-color: var(--color-brand-tint);
-  background: var(--color-brand-tint);
-}
 .mode-choice-title {
   margin-block-start: var(--space-3);
   font-size: 1rem;
@@ -168,7 +152,6 @@ html {
 .mode-art-remap .art-source { inset-inline-start: 0; inset-block-start: 28px; rotate: -7deg; }
 .mode-art-remap .art-target { inset-inline-end: 0; inset-block-start: 22px; rotate: 7deg; background: var(--color-brand-tint); color: var(--color-window); border-color: var(--color-brand-soft); box-shadow: 0 5px 0 var(--color-mode-edge); }
 .art-connector { position: absolute; inset-inline-start: calc(50% - 12px); inset-block-start: 44px; }
-.art-zap { position: absolute; inset-inline-start: calc(50% - 10px); inset-block-start: 10px; }
 .mode-footer {
   display: flex;
   align-items: center;

@@ -73,7 +73,10 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         self?.setInteractionMode(mode)
     }, onOpen: { [weak self] in
         self?.modePopover.performClose(nil)
+        self?.mainWeb?.evaluateJavaScript("location.hash = '/settings'", completionHandler: nil)
         self?.showSettings()
+    }, onTarget: { [weak self] target in
+        self?.setPair(["from": "figma", "to": target])
     })
     private var hotKeyItems: [NSMenuItem] = []
     private var hotKeyError: String?
@@ -158,6 +161,7 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 480, height: 830),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
         window.title = "Crosskey"
+        window.titleVisibility = .hidden
         window.appearance = NSAppearance(named: .aqua)
         window.minSize = NSSize(width: 480, height: 620)
         window.isReleasedWhenClosed = false
@@ -292,10 +296,8 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let value = body["value"]
         switch action {
         case "setPair":
-            guard let pair = value as? [String: String], pair["from"] == "figma",
-                  pair["to"] == "illustrator" || pair["to"] == "photoshop" else { return }
-            cancelRemaps(); hideCard(); completion.clear(); followThrough.clear(); figmaMode = false
-            state["pair"] = pair; updateModeKeys(); save(); refresh()
+            guard let pair = value as? [String: String] else { return }
+            setPair(pair)
         case "recordLookup":
             guard let id = value as? String, id.count < 100 else { return }
             var saved = state["saved"] as? [String: [String: Any]] ?? [:]
@@ -340,6 +342,13 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             showCard(request)
         default: break
         }
+    }
+
+    /// Both menu selection and the settings form use the existing pair transition.
+    private func setPair(_ pair: [String: String]) {
+        guard pair["from"] == "figma", pair["to"] == "illustrator" || pair["to"] == "photoshop" else { return }
+        cancelRemaps(); hideCard(); completion.clear(); followThrough.clear(); figmaMode = false
+        state["pair"] = pair; updateModeKeys(); save(); refresh()
     }
 
     private func status() -> [String: Any] {
@@ -765,7 +774,14 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     @objc private func showModeControl() {
         guard let button = menuItem.button else { return }
         if modePopover.isShown { modePopover.performClose(nil) }
-        else { refresh(); modePopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY) }
+        else {
+            refresh()
+            // Let an application-menu action finish tracking before the panel takes focus.
+            RunLoop.main.perform(inModes: [.default]) { [weak self, weak button] in
+                guard let self = self, let button = button, !self.modePopover.isShown else { return }
+                self.modePopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            }
+        }
     }
     @objc private func statusItemClicked() {
         if NSApp.currentEvent?.type == .rightMouseUp, let menu = modeMenu {

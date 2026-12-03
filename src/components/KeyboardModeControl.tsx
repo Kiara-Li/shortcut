@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Keyboard, MousePointer2, Pause, Play, Zap } from 'lucide-react'
+import { ArrowRight, Keyboard, MousePointer2, Pause, Play } from 'lucide-react'
 import { useState } from 'react'
 import { desktopCommand, type DesktopStatus } from '@/bridge/desktop'
 import { setPreviewPreferences, usePreviewPreferences } from '@/bridge/preview'
@@ -14,7 +14,6 @@ function ModeIllustration({ mode, targetKeys }: { mode: 'learn' | 'remap'; targe
     </> : <>
       <span className="art-connector"><ArrowRight size={24} strokeWidth={2} /></span>
       <span className="art-key art-target">{targetKeys}</span>
-      <Zap className="art-zap" size={20} fill="currentColor" />
     </>}
   </span>
 }
@@ -31,7 +30,6 @@ export function KeyboardModeControl({ status, deck }: { status: DesktopStatus | 
       {([{ id: 'learn', label: 'Learning' }, { id: 'remap', label: 'Remapping' }] as const).map((choice) => <label className="mode-choice" key={choice.id}>
         <input type="radio" name="interaction-mode" className="sr-only" value={choice.id} checked={mode === choice.id}
           onChange={() => status ? desktopCommand('setInteractionMode', choice.id) : setPreviewPreferences({ mode: choice.id })} />
-        <span className="choice-check" aria-hidden="true">{mode === choice.id && <Check size={15} strokeWidth={2.5} />}</span>
         <ModeIllustration mode={choice.id} targetKeys={targetKeys} />
         <span className="mode-choice-title">{choice.label}</span>
       </label>)}

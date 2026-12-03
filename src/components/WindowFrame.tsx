@@ -1,16 +1,7 @@
-import { BrandMark } from './BrandMark'
 import type { ReactNode } from 'react'
-import { isDesktop } from '@/bridge/desktop'
 
 export function WindowFrame({ title, children }: { title: string; children: ReactNode }) {
   return <section className="app-page" aria-label={title}>
-    <header className="app-header">
-      <a href="#/settings" className="app-brand" aria-label="Crosskey settings">
-        <BrandMark />
-        Crosskey
-      </a>
-      {!isDesktop && <span className="preview-label">Web preview</span>}
-    </header>
     <div className="page-content">{children}</div>
   </section>
 }

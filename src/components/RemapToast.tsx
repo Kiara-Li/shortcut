@@ -5,7 +5,7 @@ import type { Lookup } from '@/lib/deck'
 import { ShortcutNotice } from './ShortcutNotice'
 import { useNoticeLifecycle } from './useNoticeLifecycle'
 
-/** Same waiting surface as Learning; no completion state or learning task. */
+/** A single-line receipt; no learning task or completion state. */
 export function RemapToast({ lookup, result, onClose }: {
   lookup: Lookup; result: ShowCardRequest['remapResult']; onClose: () => void
 }) {

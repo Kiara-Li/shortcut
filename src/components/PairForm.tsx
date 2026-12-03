@@ -1,4 +1,4 @@
-import { Check, ChevronDown } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { APPS, DECKS, type AppId, type Pair } from '@/lib/deck'
@@ -32,7 +32,7 @@ export function PairForm({ initial, onSubmit }: { initial: Pair; onSubmit: (pair
       </select>
       <ChevronDown size={20} aria-hidden="true" />
     </div>
-    <Button type="submit" className="save-app-button">{saved ? <><Check size={20} aria-hidden="true" />Saved</> : 'Save changes'}</Button>
+    <Button type="submit" className="save-app-button">{saved ? 'Saved' : 'Save changes'}</Button>
     <p role="status" className="sr-only">{saved ? 'App changes saved.' : ''}</p>
   </form>
 }
