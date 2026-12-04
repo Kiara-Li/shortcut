@@ -1,0 +1,36 @@
+name: Test feedback
+description: Report a problem or share feedback from the Crosskey Mac beta.
+title: "[Feedback] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Crosskey version
+      placeholder: 0.1.0-beta.1
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Mac and macOS version
+      placeholder: MacBook Air M2, macOS 15
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - Learning
+        - Remapping
+        - Installation or other
+  - type: input
+    id: app
+    attributes:
+      label: App you were using
+      placeholder: Illustrator, default US shortcuts
+  - type: textarea
+    id: feedback
+    attributes:
+      label: What happened?
+      description: Include what you pressed, what you expected, and what happened instead.
+    validations:
+      required: true

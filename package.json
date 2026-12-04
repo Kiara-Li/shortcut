@@ -14,6 +14,7 @@
     "setup": "node scripts/setup.mjs",
     "desktop": "node scripts/desktop.mjs run",
     "desktop:build": "node scripts/desktop.mjs build",
+    "desktop:release": "node scripts/release-desktop.mjs",
     "desktop:open": "node scripts/desktop.mjs open",
     "test:desktop": "node scripts/test-desktop.mjs",
     "test:history": "node --experimental-strip-types scripts/test-history.mjs",

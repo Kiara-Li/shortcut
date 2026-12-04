@@ -1,80 +1,42 @@
 # Crosskey
 
-Use familiar Figma shortcuts in Illustrator or Photoshop. **Learning** shows a hint; **Remapping** sends supported target shortcuts. The main interface uses a white daylight palette with purple accents; learning and remap notification styling stays independent. The app has three views: **Recent history**, **Achievements**, and **Settings**. Choose the mode above the app selector, then save the app choice. Search, Home and Saved are removed; completed first tries live in Achievements.
+Use the Figma shortcuts you know in Illustrator or Photoshop. Learn the new keys as you work, or let Crosskey remap supported shortcuts.
 
-## Run
+**[Download Crosskey for Mac →](https://github.com/Kiara-Li/shortcut/releases/tag/v0.1.0-beta.1)**
 
-Requires Node.js 24. The native app also needs macOS 13+ and Xcode Command Line Tools.
+macOS 13 or later · Apple silicon and Intel · Test beta
 
-```sh
-npm ci
-npm run dev
-```
+## Install
 
-For the macOS app:
+1. Download **Crosskey-0.1.0-beta.1-universal.dmg** from the release page.
+2. Open the disk image and drag **Crosskey** into **Applications**.
+3. Open Crosskey from Applications. This beta is not Apple-notarized; macOS may ask you to confirm it in **System Settings → Privacy & Security → Open Anyway**. Only proceed if you trust this download. [Apple’s instructions](https://support.apple.com/en-us/102445).
+4. Allow **Crosskey** in **System Settings → Privacy & Security → Accessibility**.
 
-```sh
-npm run desktop
-```
+No Terminal, Node.js, account or subscription is needed. [Installation help](docs/install.md)
 
-This compiles `desktop/build/Crosskey.app` and opens it. Enable Accessibility for that app when macOS requests it. Rebuilding an ad-hoc-signed app can require renewing its permission. `npm run desktop:build -- --staging` instead creates `desktop/build/staging/Crosskey Preview.app`, with its own bundle identity, Accessibility entry and local data. This keeps the review build separate from the existing application's binary, permission record and activity.
+## Start using Crosskey
 
-The menu-bar control uses a compact rectangular panel: on/off, the selected app, side-by-side Learning and Remapping choices, the toggle shortcut, and Open Crosskey. macOS 26 uses standard glass with a subtle neutral veil, balancing translucency and legibility; older systems use popover vibrancy. Click outside or press Escape to close it. Open Crosskey resets the main content area to 480 × 830 points; resizing remains available.
+Choose Illustrator or Photoshop in Settings and save your choice. Select a mode and turn **Figma Mode** on.
 
-The browser previews the interface and stores local preferences. It cannot intercept another application’s input or create real native usage history. Native preferences/history use macOS UserDefaults and are separate from browser localStorage. No backend or account is used.
+- **Learning** — one target shortcut to try, followed by a brief explanation.
+- **Remapping** — supported Figma shortcuts are sent to the selected app, with a small receipt.
+- **History & Achievements** — review recent use and browse your shortcut collection.
 
-## Keyboard behavior
+Press **⌘ three times** to turn Figma Mode on or off. This shortcut can be changed in Settings. Crosskey starts off after relaunch; your other apps keep their normal shortcuts.
 
-Figma Mode starts Off after relaunch or changing the app pair. The menu-bar switch, Settings switch, or **triple-Command** shortcut (configurable in Settings) turns it on/off. Learning and Remapping share the selected catalog.
+## About this beta
 
-- In Illustrator, **K → S**, **R → M**, **Shift+P → N**. These select tools; drawing/resizing still needs your interaction.
-- **Cmd+D → Cmd+C, Cmd+F** duplicates in place, with a clipboard side effect. It does not reproduce all Figma smart-duplicate behavior.
-- Shared shortcuts such as **Cmd+C** pass through. Learning temporarily gives the hinted target sequence priority over conflicting source keys.
-- Manual/unavailable actions send no replacement. Learning shows the alternative; Remapping shows brief unavailable feedback.
-- Off, pause, other apps, protected text input and Secure Input preserve original input. Unknown keys pass through. The conservative canvas Type guard clears with Escape or Cmd+Return after editing.
-- Option/Control/Command/Shift, physical punctuation, arrow/navigation/function keys and aliases are supported. This assumes default **US QWERTY** physical keys and default Adobe keymaps.
+Illustrator is the main test target; Photoshop has a smaller catalog. Some concepts need a manual alternative rather than a direct remap. Default US QWERTY keys and default Adobe shortcuts are assumed. Achievement teaching-card backs currently contain placeholder text.
 
-Generated events are tagged, sent only to the captured target PID, and paired down/up. A bounded queue checks mode, app, permission and text context between steps. Escape, pause, mode or app changes cancel pending work. “Shortcut sent” means event submission, not confirmation of an edit. The app does not read document text, screenshots, clipboard contents or ordinary typed text.
+Your settings and activity stay on your Mac. Crosskey does not upload them or use analytics. [Coverage and limitations](docs/illustrator-coverage.md)
 
-## Coverage and verification
+## Feedback
 
-Illustrator has **159 classified Figma Design actions**: **55 executable/shared** (28 translations and 27 shared chords), **81 manual/Figma-specific**, and **23 contextual reference entries that preserve native input**. Another 16 pointer gestures are classified separately. This is not 159 automatic mappings and is not a claim of all Figma products/versions being supported. See [Illustrator coverage, sources and limitations](docs/illustrator-coverage.md) and the machine-checked [baseline](docs/illustrator-coverage.json).
+[Report a problem or share test feedback →](https://github.com/Kiara-Li/shortcut/issues/new?template=test-feedback.yml)
 
-Photoshop retains its earlier 10-action catalog (9 executable/shared, one unavailable); its expansion is a separate task. All cards keep `verified: false` until hands-on action checks. Automated tests do not prove Illustrator document results. Shortcut Preview now has Accessibility permission. Automation can select native Illustrator tools, but did not trigger the registered global toggle or produce remap history, so it is not accepted as proof of the global input path. Physical-keyboard and native History relaunch acceptance remain pending.
+Include your Crosskey version, macOS version, app, mode and the keys you pressed.
 
-## History and achievements
+## Development
 
-Remapping records known successful submissions and shared chords, grouped by local date/action with count and time. Expanding a row shows the actual source/target snapshot, including the alias used. The latest 500 uses are retained. Manual/failed/cancelled actions, generated substeps, repeats, unknown keys and protected typing are excluded.
-
-Learning keeps one target chord visible until it is matched or dismissed. Multi-step shortcuts reveal the next chord as each step is matched. Every practice gets in-card medal feedback, followed by one or two short sentences and a folding exit; the first completion alone creates an achievement. The panel grows to show the explanation without scrolling, then automatically folds away after reading time. Closing, Escape, mode/pair changes and pause clear tracking. It records a shortcut match, not mastery or a proven document edit. Keyboard focus inside the notice pauses dismissal; incidental mouse hover does not. Remapping uses a smaller version of the same surface and leaves in about two seconds, without a learning/completion step. The existing white/purple palette is retained. Existing lookup records remain stored for compatibility but are not converted into achievements or usage.
-
-Reset data asks for confirmation. It clears local stored activity, achievements and preferences. Closing the native window leaves its menu-bar app running; quit from the app menu to stop it.
-
-## Checks
-
-```sh
-npm run lint
-npm run build
-npm run test:catalog
-npm run test:history
-npm run test:desktop
-```
-
-Native tests construct Quartz events without posting input and need macOS WindowServer access. `npm run desktop:build -- --staging` also compiles the complete native shell. Builds and dependencies are ignored by Git. No new dependency is required.
-
-## Hosting and code
-
-The static [GitHub Pages workflow](.github/workflows/deploy.yml) keeps the automatic repository base path. Hash routes survive refresh. Legacy `#/saved` goes to Achievements; Home and unknown routes go to Settings. Local commits do not publish the website; a push to `main` triggers Pages.
-
-- `src/screens/` — settings, achievements and recent history.
-- `src/data/` — shared native/web action catalogs and source provenance.
-- `src/lib/shortcuts.ts` — physical chord parsing and normalization.
-- `desktop/ShortcutPolicy.swift` — source filtering, aliases, text/app protection.
-- `desktop/Remapping.swift` — target plans, event construction and cancellable sequences.
-- `desktop/CompletionTracker.swift` — target follow-through and first-try tracking.
-- `desktop/RemapHistory.swift` — immutable key snapshots and local retention.
-- `desktop/main.swift` — native app, permissions, menu bar and React bridge.
-
-Historical research/decisions remain in [shortcut-reference.md](docs/shortcut-reference.md), [decision-log.md](docs/decision-log.md) and [user-test.md](docs/user-test.md). Their earlier UI descriptions and coverage counts are historical; the current baseline is linked above. Original Figma exports under `11/` are preserved.
-
-The original mark is preserved in `src/assets/crosskey.png`; the white glass app tile is `src/assets/crosskey-glass.png`, with transparent outer breathing room. Run `xcrun swift scripts/export-brand.swift` to regenerate the web and native icons. The main interface and Dock use the app tile; the menu bar keeps the original mark as a system-tinted template. Crosskey retains the existing bundle IDs and storage keys so renaming does not start a separate data store.
+The source is available in this repository. [Build, checks and implementation notes](docs/development.md) · [Release packaging](docs/releasing.md)
