@@ -12,16 +12,17 @@ interface Stored {
   pair: Pair | null
   saved: Record<string, SavedEntry>
   achievements: Record<string, AchievementEntry>
+  historyEnabled: boolean
 }
 
-const EMPTY: Stored = { pair: { from: 'figma', to: 'photoshop' }, saved: {}, achievements: {} }
+const EMPTY: Stored = { pair: { from: 'figma', to: 'photoshop' }, saved: {}, achievements: {}, historyEnabled: true }
 
 function read(): Stored {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return EMPTY
     const parsed = JSON.parse(raw) as Partial<Stored>
-    return { pair: parsed.pair ?? EMPTY.pair, saved: parsed.saved ?? {}, achievements: parsed.achievements ?? {} }
+    return { pair: parsed.pair ?? EMPTY.pair, saved: parsed.saved ?? {}, achievements: parsed.achievements ?? {}, historyEnabled: parsed.historyEnabled !== false }
   } catch {
     // Private mode, blocked storage or corrupt JSON: start fresh in memory.
     return EMPTY
@@ -78,6 +79,8 @@ export const localBridge: Bridge = {
   },
   clearSaved: () => write({ ...state, saved: {} }),
   getHistory: () => history,
+  getHistoryEnabled: () => state.historyEnabled,
+  setHistoryEnabled: (historyEnabled) => write({ ...state, historyEnabled }),
   clearHistory: () => {},
   getAchievements: () => achievementList,
   markTried: (cardId) => {

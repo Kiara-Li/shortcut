@@ -1,8 +1,8 @@
-import { ChevronDown } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { APPS, DECKS, type AppId, type Pair } from '@/lib/deck'
 import { AppIcon } from './AppIcon'
+import { SelectField } from './ui/select'
 
 export function PairForm({ initial, onSubmit }: { initial: Pair; onSubmit: (pair: Pair) => void }) {
   const id = useId()
@@ -25,14 +25,10 @@ export function PairForm({ initial, onSubmit }: { initial: Pair; onSubmit: (pair
     setSaved(true)
   }}>
     <label htmlFor={id} className="sr-only">App you’re using</label>
-    <div className="app-select">
-      <AppIcon app={to} size={48} />
-      <select id={id} name="target-app" value={to} onChange={(event) => { setTo(event.target.value as AppId); setSaved(false) }}>
-        {options.map((deck) => <option key={deck.to} value={deck.to}>{APPS[deck.to].name}</option>)}
-      </select>
-      <ChevronDown size={20} aria-hidden="true" />
-    </div>
-    <Button type="submit" className="save-app-button">{saved ? 'Saved' : 'Save changes'}</Button>
+    <SelectField id={id} name="target-app" label="App you’re using" className="app-select" value={to}
+      onChange={(value) => { setTo(value as AppId); setSaved(false) }}
+      options={options.map(deck => ({ value: deck.to, label: APPS[deck.to].name, icon: <AppIcon app={deck.to} size={48} /> }))} />
+    <Button type="submit" className="save-app-button" data-saved={saved} disabled={saved}>{saved ? 'Saved' : 'Save changes'}</Button>
     <p role="status" className="sr-only">{saved ? 'App changes saved.' : ''}</p>
   </form>
 }

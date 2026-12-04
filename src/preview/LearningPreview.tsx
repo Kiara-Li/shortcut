@@ -103,41 +103,41 @@ export default function LearningPreview() {
     <div className="review-layout">
       <aside className="review-sidebar">
         <p className="review-eyebrow">LEARNING</p>
-        <h1>学习提示</h1>
+        <h1>Learning prompts</h1>
         <fieldset className="review-examples">
-          <legend>示例</legend>
+          <legend>Examples</legend>
           {EXAMPLES.map((item) => <button type="button" key={item.id} aria-pressed={item.id === exampleId}
             onClick={() => chooseExample(item.id)}><span>{item.action}</span><span className="review-choice-dot" /></button>)}
         </fieldset>
         <div className="review-note">
           <span className="review-note-line" />
-          <p>与 App 共用通知组件。</p>
+          <p>Uses the app’s notification component.</p>
         </div>
       </aside>
 
       <section className="review-main" aria-label="Learning notification preview">
-        <div className="review-stage-heading"><span>Figma <span aria-hidden="true">→</span> Illustrator</span><span>通知 · 360 px</span></div>
-        <div className="review-stage" tabIndex={0} aria-label={`交互预览。${example.target ? `按 ${example.target} 体验完成反馈。` : '此动作没有直接快捷键。'}`}>
+        <div className="review-stage-heading"><span>Figma <span aria-hidden="true">→</span> Illustrator</span><span>Notification · 360 px</span></div>
+        <div className="review-stage" tabIndex={0} aria-label={`Interactive preview. ${example.target ? `Press ${example.target} to complete.` : 'No direct shortcut for this action.'}`}>
           <div className="review-stage-label" aria-hidden="true"><span /><span />WORKSPACE</div>
           <div className="review-notice-position" ref={noticeRegion} role="region" aria-label="Learning notifications">
             {phase !== 'hidden' && <LearningNotice key={example.id} example={example} phase={phase} onDismiss={dismiss} onInteraction={setInteracting} />}
           </div>
           <div className="review-stage-caption">
-            {phase === 'hidden' ? <><Check size={18} /><span>回到工作，不多一步。</span></>
-              : example.target ? <><CornerDownLeft size={18} /><span>点击空白处，再按 <strong>{example.target}</strong> 体验</span></>
-                : <><span className="review-caption-dot" /><span>没有可验证的按键，就不显示“学会了”。</span></>}
+            {phase === 'hidden' ? <><Check size={18} /><span>Back to work.</span></>
+              : example.target ? <><CornerDownLeft size={18} /><span>Click the workspace, then press <strong>{example.target}</strong> to try it</span></>
+                : <><span className="review-caption-dot" /><span>No completion state without a shortcut to verify.</span></>}
           </div>
         </div>
 
         <div className="review-playback" aria-label="Preview state controls">
           <div className="review-state-controls">
-            <button type="button" aria-pressed={phase === 'waiting'} onClick={reset}><span>01</span>等待</button>
+            <button type="button" aria-pressed={phase === 'waiting'} onClick={reset}><span>01</span>Waiting</button>
             <button type="button" disabled={!example.target} aria-pressed={phase === 'complete'}
-              onClick={() => { setPhase('complete'); setPlaying(true); setAnnouncement(`${example.action} completed. ${example.difference}`) }}><span>02</span>完成</button>
+              onClick={() => { setPhase('complete'); setPlaying(true); setAnnouncement(`${example.action} completed. ${example.difference}`) }}><span>02</span>Complete</button>
             <button type="button" disabled={!example.target} aria-pressed={phase === 'leaving' || phase === 'hidden'}
-              onClick={() => { setPhase('leaving'); setPlaying(false) }}><span>03</span>收起</button>
+              onClick={() => { setPhase('leaving'); setPlaying(false) }}><span>03</span>Dismiss</button>
           </div>
-          <button type="button" className="review-replay" ref={replay} onClick={reset}><RotateCcw size={15} />重新体验</button>
+          <button type="button" className="review-replay" ref={replay} onClick={reset}><RotateCcw size={15} />Replay</button>
         </div>
       </section>
     </div>

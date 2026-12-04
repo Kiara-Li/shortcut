@@ -19,10 +19,13 @@ export function ShortcutNotice({ card, pressed, phase = 'waiting', completed = f
   const done = completed || phase === 'complete'
   const targets = card?.toKeys ? parseSequence(card.toKeys) : []
   const target = targets[Math.min(step, targets.length - 1)]
-  const successfulRemap = remap && result === 'sent'
-  const message = remap ? successfulRemap ? null : result === 'busy' ? 'Try again.'
-    : result === 'cancelled' ? 'Not sent. Input context changed.' : card?.noMatchAlternative ?? 'No direct shortcut.'
-    : done && card ? learningMessage(card) : !target ? card?.noMatchAlternative ?? 'No shortcut in this collection.' : null
+  // The catalog can name both concepts (Frame → Artboard). A learning prompt
+  // names only the action to perform in the target app, with one target keycap.
+  const action = card?.action.split(' → ').at(-1) ?? 'Shortcut unavailable'
+  const remapResult = result === 'sent' && targets.length
+    ? targets.map(combo => comboLabel(combo)).join(', ')
+    : result === 'busy' ? 'Try again' : result === 'cancelled' ? 'Not sent' : 'No shortcut'
+  const message = done && card ? learningMessage(card) : !target ? card?.noMatchAlternative ?? 'No shortcut in this collection.' : null
   const supportsPopover = topLayer && 'showPopover' in HTMLElement.prototype
 
   useLayoutEffect(() => {
@@ -42,23 +45,22 @@ export function ShortcutNotice({ card, pressed, phase = 'waiting', completed = f
     return () => observer.disconnect()
   }, [supportsPopover, onMeasure, done, message, step])
 
-  if (successfulRemap) return <article ref={ref} popover={supportsPopover ? 'manual' : undefined}
+  if (remap) return <article ref={ref} popover={supportsPopover ? 'manual' : undefined}
     className={`remap-notice${phase === 'leaving' ? ' is-leaving' : ''}`}
-    aria-label={`${card?.action ?? 'Shortcut'}. ${comboSpoken(pressed)} to ${target ? comboSpoken(target) : ''}`}>
-    <strong>{card?.action ?? 'Shortcut'}</strong>
-    <span>{comboLabel(pressed)} <span aria-hidden="true">→</span> {target ? comboLabel(target) : ''}</span>
+    aria-label={`${action}. ${comboSpoken(pressed)}. ${result === 'sent' ? targets.map(comboSpoken).join(', then ') : remapResult}`}>
+    <span>{comboLabel(pressed)}</span><span className="remap-arrow" aria-hidden="true">→</span><span>{remapResult}</span>
   </article>
 
   return <article ref={ref} popover={supportsPopover ? 'manual' : undefined}
-    className={`shortcut-hint learn-notice${done ? ' is-complete' : ''}${phase === 'leaving' ? ' is-leaving' : ''}${remap ? ' is-remap' : ''}`}
-    aria-label={`${card?.action ?? 'Shortcut'} ${remap ? 'notification' : 'learning prompt'}`}
+    className={`shortcut-hint learn-notice${done ? ' is-complete' : ''}${phase === 'leaving' ? ' is-leaving' : ''}`}
+    aria-label={`${action} learning prompt`}
     onFocusCapture={() => onInteraction?.(true)}
     onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) onInteraction?.(false) }}>
     {!done && <header className="learn-notice-top">
       <p>You pressed <span>{comboLabel(pressed)}</span></p>
     </header>}
     <div className="learn-task">
-      <h2 className={(card?.action.length ?? 0) > 12 ? 'is-long' : undefined}>{card?.action ?? 'Shortcut unavailable'}</h2>
+      <h2 className={action.length > 12 ? 'is-long' : undefined}>{action}</h2>
       {target && <div className="learn-target-slot">
         {done && card ? <span className="learn-reward" aria-hidden="true">
           <svg className="learn-reward-rays" viewBox="0 0 96 96" fill="none"><path d="M16 28l-7-5M27 13l-3-8M75 17l5-6M84 35l8-2M81 68l7 4" /></svg>

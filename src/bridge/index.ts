@@ -22,3 +22,7 @@ export function useAchievements() {
 export function useHistory() {
   return useSyncExternalStore(bridge.subscribe, bridge.getHistory)
 }
+
+export function useHistoryEnabled() {
+  return useSyncExternalStore(bridge.subscribe, bridge.getHistoryEnabled)
+}

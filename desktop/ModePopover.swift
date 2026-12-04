@@ -199,7 +199,7 @@ final class ModePopoverController: NSViewController {
 
         let keyboard = NSImageView(image: NSImage(systemSymbolName: "keyboard", accessibilityDescription: nil)!)
         keyboard.contentTintColor = .secondaryLabelColor
-        let shortcutTitle = NSTextField(labelWithString: "Keyboard shortcut")
+        let shortcutTitle = NSTextField(labelWithString: "Toggle Figma Mode")
         shortcutTitle.font = .systemFont(ofSize: 11)
         shortcutTitle.textColor = .secondaryLabelColor
         shortcutLabel.font = .monospacedSystemFont(ofSize: 11, weight: .medium)

@@ -16,7 +16,7 @@
   --space-10: 2.5rem;
   --space-page-x: clamp(1rem, 5vw, 3rem);
   --size-page-max: 880px;
-  --text-page-heading: clamp(1.875rem, 4vw, 2.25rem);
+  --text-page-heading: 1.875rem; /* Page title: 30px */
   --radius-control: 12px;
   --radius-nav: 24px;
   --color-brand-hover: #5200d6;
@@ -82,10 +82,10 @@
   /* ---- Type ---- */
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --text-window-title: 1.0625rem; /* 17px */
-  --text-heading: 1.5rem; /* 24px */
+  --text-heading: 1.25rem; /* Dialog title: 20px */
   --text-body: 0.9375rem; /* 15px */
   --text-small: 0.8125rem; /* 13px */
-  --text-tiny: 0.75rem; /* 12px */
+  --text-tiny: var(--text-small); /* One 13px secondary role */
   --text-card-action: 1.375rem; /* 22px */
   --text-card-body: 1.125rem; /* 18px */
 

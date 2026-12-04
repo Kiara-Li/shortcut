@@ -2,9 +2,7 @@
 @import "./styles/tokens.css";
 @import "./styles/app.css";
 @import "./styles/daylight.css";
-
-/* Safari's marker is replaced by the explicit, decorative History chevron. */
-.history-action > summary::-webkit-details-marker { display: none; }
+@import "./styles/controls.css";
 
 /* Expose tokens as Tailwind utilities (bg-window, text-card-ink, rounded-card, …)
    and map shadcn's semantic names onto them. */
@@ -249,9 +247,10 @@ label:has(input:focus-visible) {
   height: 20px;
   border-radius: 50%;
   background: var(--color-window-ink);
+  translate: 0;
 }
 .mode-switch:checked { background: var(--color-brand); border-color: var(--color-brand-soft); }
-.mode-switch:checked::before { justify-self: end; }
+.mode-switch:checked::before { justify-self: start; translate: var(--switch-thumb-shift, 18px); }
 
 @media (prefers-reduced-motion: no-preference) {
   .celebration-toast { animation: card-in 0.2s ease-out; }

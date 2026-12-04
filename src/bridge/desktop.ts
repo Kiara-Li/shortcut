@@ -7,6 +7,7 @@ interface DesktopState {
   saved: Record<string, SavedEntry>
   achievements?: Record<string, AchievementEntry>
   history?: HistoryEntry[]
+  historyEnabled?: boolean
 }
 
 export interface DesktopStatus {
@@ -94,6 +95,8 @@ export const desktopBridge: Bridge = {
   recordLookup: (cardId) => desktopCommand('recordLookup', cardId),
   clearSaved: () => desktopCommand('clearSaved'),
   getHistory: () => historyList,
+  getHistoryEnabled: () => state.historyEnabled !== false,
+  setHistoryEnabled: (enabled) => desktopCommand('setHistoryEnabled', enabled),
   clearHistory: () => desktopCommand('clearHistory'),
   getAchievements: () => achievementList,
   markTried: () => {},

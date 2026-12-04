@@ -124,8 +124,9 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         }
         if !(state["pair"] is [String: String]) { state["pair"] = ["from": "figma", "to": "photoshop"] }
         if state["achievements"] == nil { state["achievements"] = [String: Any]() }
-        history = RemapHistory(raw: state["history"])
+        history = RemapHistory(raw: state["history"], enabled: state["historyEnabled"] as? Bool ?? true)
         state["history"] = history.json
+        state["historyEnabled"] = history.isEnabled
         interactionMode = InteractionMode(rawValue: defaults.string(forKey: "interactionMode") ?? "") ?? .learn
         loadCatalog()
         updateModeKeys()
@@ -233,8 +234,6 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         menu.addItem(.separator())
         let show = menu.addItem(withTitle: "Open Crosskey", action: #selector(showSettings), keyEquivalent: "")
         show.target = self
-        let pause = menu.addItem(withTitle: "Pause / resume listening", action: #selector(togglePause), keyEquivalent: "")
-        pause.target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Crosskey", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         modeMenu = menu
@@ -308,10 +307,15 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             state["saved"] = saved; save()
         case "clearSaved": state["saved"] = [String: Any](); save()
         case "clearHistory": historyEpoch += 1; history.clear(); state["history"] = history.json; save()
+        case "setHistoryEnabled":
+            guard let enabled = value as? Bool else { return }
+            // Invalidate queued record callbacks without cancelling the actual remap.
+            historyEpoch += 1; history.setEnabled(enabled)
+            state["historyEnabled"] = enabled; save()
         case "resetAll":
             cancelRemaps(); hideCard(); completion.clear(); followThrough.clear(); figmaMode = false; celebrationPanel.orderOut(nil)
-            historyEpoch += 1; history.clear()
-            state = ["pair": ["from": "figma", "to": "photoshop"], "saved": [String: Any](), "achievements": [String: Any](), "history": history.json]; save()
+            historyEpoch += 1; history.clear(); history.setEnabled(true)
+            state = ["pair": ["from": "figma", "to": "photoshop"], "saved": [String: Any](), "achievements": [String: Any](), "history": history.json, "historyEnabled": true]; save()
             updateModeKeys(); refresh()
         case "requestPermission":
             let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
@@ -600,9 +604,9 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         }
         let screen = screenForHint()
         hintScreen = screen
-        panel.ignoresMouseEvents = result == "sent"
-        hintWidth = 332
-        panel.setFrame(HintPlacement.frame(in: screen.visibleFrame, height: 180, width: hintWidth), display: true)
+        panel.ignoresMouseEvents = true
+        hintWidth = 272
+        panel.setFrame(HintPlacement.frame(in: screen.visibleFrame, height: 120, width: hintWidth), display: true)
         let request: [String: Any] = ["pressed": combo.json, "at": NSNull(), "source": "remap", "remapResult": result]
         if overlayReady { emit(cardWeb, "card", request) } else { pendingCard = request }
         panel.orderFrontRegardless()
@@ -805,7 +809,6 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         window.setContentSize(NSSize(width: 480, height: 830))
         window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true)
     }
-    @objc private func togglePause() { paused.toggle(); if paused { cancelRemaps(); hideCard(); completion.clear(); followThrough.clear() }; refresh() }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { showSettings(); return true }
     func applicationWillTerminate(_ notification: Notification) {

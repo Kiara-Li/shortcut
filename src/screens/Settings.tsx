@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { RotateCcw } from 'lucide-react'
 import { bridge, usePair } from '@/bridge'
 import { isDesktop, useDesktopStatus } from '@/bridge/desktop'
 import { resetPreviewPreferences } from '@/bridge/preview'
@@ -26,13 +27,16 @@ export function Settings({ deck }: { deck: Deck }) {
           <PairForm key={formVersion} initial={pair} onSubmit={(next) => bridge.setPair(next)} />
         </div>
       </section>
-      {status && <ModeHotKeyPicker key={status.modeHotKey} status={status} />}
-      <div className="settings-reset">
-        <ConfirmAction label="Reset data" question="Reset all data?" confirmLabel="Reset" onConfirm={() => {
-          bridge.resetAll()
-          setFormVersion((version) => version + 1)
-          if (!isDesktop) resetPreviewPreferences()
-        }} />
+      <div className="settings-utilities">
+        {status && <ModeHotKeyPicker key={status.modeHotKey} status={status} />}
+        <div className="settings-reset-row">
+          <span><RotateCcw size={20} aria-hidden="true" />Reset data</span>
+          <ConfirmAction label="Reset" question="Reset all data?" confirmLabel="Reset" onConfirm={() => {
+            bridge.resetAll()
+            setFormVersion((version) => version + 1)
+            if (!isDesktop) resetPreviewPreferences()
+          }} />
+        </div>
       </div>
     </div>
   </WindowFrame>

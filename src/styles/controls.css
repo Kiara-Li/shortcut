@@ -1,0 +1,66 @@
+/* One dropdown language for software and shortcut choices. */
+.select-trigger { display: flex; align-items: center; gap: var(--space-3); min-inline-size: 0; inline-size: 100%; min-block-size: 48px; padding: var(--space-3) var(--space-4); border: 1px solid #8b879a; border-radius: var(--radius-control); background: var(--color-window); color: var(--color-window-ink); font: inherit; text-align: start; cursor: pointer; }
+.select-trigger.app-select { gap: var(--space-4); min-block-size: 82px; font-size: var(--text-body); font-weight: 400; }
+.select-current-icon, .select-option-icon { display: inline-flex; flex-shrink: 0; }
+.select-value { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.select-chevron { display: inline-flex; flex-shrink: 0; margin-inline-start: auto; color: var(--color-window-title); }
+.select-trigger[data-state='open'] { border-color: #a57ed8; background: var(--color-mode-selected); }
+.select-menu { z-index: 90; min-inline-size: var(--radix-select-trigger-width); max-inline-size: calc(100vw - 24px); max-block-size: var(--radix-select-content-available-height); overflow: hidden; border: 1px solid #d5d3e0; border-radius: var(--radius-control); background: var(--color-window); box-shadow: 0 8px 24px rgb(41 35 77 / .14); font: 400 var(--text-body)/1.4 var(--font-sans); }
+.select-options { padding: var(--space-2); }
+.select-option { display: flex; align-items: center; gap: var(--space-3); min-block-size: 44px; padding: var(--space-2) var(--space-3); border-radius: 8px; cursor: pointer; outline: none; }
+.select-option[data-state='checked'] { color: #65408c; background: var(--color-mode-selected); font-weight: 600; }
+.select-option[data-highlighted] { background: #e9e4f2; box-shadow: inset 0 0 0 1px #bba9cd; }
+.select-option-icon { inline-size: 32px; block-size: 32px; align-items: center; justify-content: center; }
+.select-option-icon > * { transform: scale(.6666667); flex-shrink: 0; }
+
+/* A successful save becomes a quiet completed state, rather than another primary action. */
+.save-app-button[data-saved='true'] { background: #f1eafa; color: #65408c; border: 1px solid #cbb8e0; opacity: 1; }
+[data-slot='button']:not(:disabled):active { filter: brightness(.94); }
+.settings-utilities { border-block-start: 1px solid var(--color-field-border); }
+.settings-reset-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-block-size: 72px; padding-block: var(--space-3); border-block-start: 1px solid var(--color-field-border); }
+.settings-reset-row > span { display: inline-flex; align-items: center; gap: var(--space-3); font-size: var(--text-body); }
+.settings-reset-row svg, .shortcut-picker > summary > svg { color: var(--color-window-ink-muted); flex-shrink: 0; }
+.settings-reset-row .reset-button { border: 1px solid var(--color-field-border); background: var(--color-tile); color: var(--color-window-ink-muted); }
+.shortcut-picker .shortcut-chevron { margin-inline-start: var(--space-1); }
+.shortcut-picker[open] .shortcut-chevron { rotate: 180deg; }
+
+/* History toolbar: recording is independent of the shortcut listener. */
+.app-page[aria-label='History'] .screen-heading { margin-block-end: var(--space-4); }
+.history-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); padding-block: var(--space-2) var(--space-4); margin-block-end: var(--space-6); border-block-end: 1px solid var(--color-field-border); }
+.history-recording { display: inline-flex; align-items: center; gap: var(--space-3); min-block-size: 48px; font-size: var(--text-small); cursor: pointer; }
+.history-controls .reset-button { font-size: var(--text-small); padding-inline: var(--space-3); }
+.history-action[data-selected='true'], .history-action:active { background: var(--color-mode-selected); }
+
+/* Read-only detail card: historical keys never depend on the current app pair. */
+.history-card { inline-size: min(380px, calc(100% - 32px)); max-block-size: calc(100dvh - 32px); margin: auto; padding: var(--space-6); border: 1px solid var(--color-field-border); border-radius: var(--radius-card); background: var(--color-window); color: var(--color-window-ink); box-shadow: var(--shadow-window); overflow: auto; }
+.history-card h1 { font-size: var(--text-heading); font-weight: 600; line-height: 1.2; letter-spacing: -.025em; }
+.history-card-keys { display: grid; grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr); align-items: center; gap: var(--space-3); margin-block: var(--space-6); }
+.history-card-keys > section { display: grid; align-content: start; justify-items: start; gap: var(--space-4); min-inline-size: 0; }
+.history-card-keys p { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); font-size: var(--text-small); color: var(--color-window-ink-muted); }
+.history-card-keys > svg { color: #a57ed8; }
+.history-card-keys [data-slot='kbd'] { background: var(--color-keycap-dark); border-color: var(--color-keycap-dark-border); color: var(--color-window-ink); box-shadow: 0 2px 0 #d5d3e0; }
+.history-card form { display: flex; justify-content: flex-end; }
+.history-card:modal { overscroll-behavior: contain; }
+.history-card::backdrop { background: rgb(32 30 46 / .22); overflow: hidden; overscroll-behavior: contain; }
+
+/* Short, interruptible movements across all three pages; no looping effects. */
+.mode-switch, .mode-choice, .select-trigger, .tab-bar a, .history-action, .achievement-card { transition: background-color 150ms, border-color 150ms, color 150ms, box-shadow 150ms; }
+@keyframes page-enter { from { opacity: .6; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes control-enter { from { opacity: 0; transform: translateY(-3px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes control-exit { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .page-content { animation: page-enter 180ms cubic-bezier(.2,.7,.3,1); }
+  .select-menu[data-state='open'] { animation: control-enter 140ms ease-out; }
+  .select-menu[data-state='closed'] { animation: control-exit 90ms ease-in; }
+  .history-card[open], .confirm-dialog[open] { animation: control-enter 160ms ease-out; }
+  .mode-switch::before { transition: translate 140ms ease-out; }
+  .mode-choice, .achievement-card, [data-slot='button'] { transition: transform 140ms ease-out, background-color 150ms, border-color 150ms, color 150ms, box-shadow 150ms; }
+  .mode-choice:active, .achievement-card:active, [data-slot='button']:not(:disabled):active { transform: scale(.985); }
+  .select-chevron, .shortcut-chevron { transition: rotate 140ms ease-out; }
+  .select-trigger[data-state='open'] .select-chevron { rotate: 180deg; }
+}
+@media (pointer: coarse) { .select-option { min-block-size: 48px; } }
+@media (forced-colors: active) {
+  .select-trigger, .select-menu, .history-card { border-color: ButtonText; background: Canvas; color: CanvasText; }
+  .select-option[data-state='checked'], .select-option[data-highlighted], .history-action[data-selected='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
+}

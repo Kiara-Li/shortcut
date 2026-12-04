@@ -54,6 +54,8 @@ export interface Bridge {
   recordLookup(cardId: string): void
   clearSaved(): void
   getHistory(): HistoryEntry[]
+  getHistoryEnabled(): boolean
+  setHistoryEnabled(enabled: boolean): void
   clearHistory(): void
   getAchievements(): AchievementEntry[]
   /** Browser only: explicit self-report, distinguished from native key detection. */

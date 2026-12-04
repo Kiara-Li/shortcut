@@ -401,6 +401,13 @@ expect(history.record(copy, kind: .shared, sent: true, at: 3000), "Known shared 
 expect(history.entries[0].kind == .shared && history.entries[0].fromKeys == "Cmd+C", "Shared activity retains its identity")
 let roundTrip = RemapHistory(raw: history.json)
 expect(roundTrip.entries == history.entries, "History survives the native JSON/UserDefaults round trip")
+var stoppedHistory = RemapHistory(raw: history.json, enabled: false)
+expect(!stoppedHistory.record(scale, kind: .remapped, sent: true, at: 3500), "Recording off rejects completed remaps")
+expect(!stoppedHistory.record(copy, kind: .shared, sent: true, at: 3500), "Recording off also rejects shared shortcuts")
+expect(stoppedHistory.entries == history.entries, "Turning recording off preserves existing history")
+stoppedHistory.setEnabled(true)
+expect(stoppedHistory.record(scale, kind: .remapped, sent: true, at: 3500), "Turning recording back on records future activity")
+expect(stoppedHistory.entries.count == history.entries.count + 1, "Resuming does not backfill missed events")
 let partial: [Any] = [history.json[0], "broken", ["usedAt": "invalid"], history.json[1], history.json[0]]
 expect(RemapHistory(raw: partial).entries.count == 2, "Malformed and duplicate records do not discard valid activity")
 history.clear()
