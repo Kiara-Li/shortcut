@@ -39,4 +39,4 @@ Include your Crosskey version, macOS version, app, mode and the keys you pressed
 
 ## Development
 
-The source is available in this repository. [Build, checks and implementation notes](docs/development.md) · [Release packaging](docs/releasing.md)
+The source is available in this repository. **Taking over development? Start with [the handoff guide](docs/HANDOFF.md).** [Build, checks and implementation notes](docs/development.md) · [Release packaging](docs/releasing.md)
