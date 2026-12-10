@@ -105,6 +105,9 @@ html {
   text-align: center;
   line-height: 1.3;
 }
+.art-ground { fill: rgb(101 0 255 / .08); } /* translucent brand tint reads on both the white and the lilac card */
+.art-sparkle { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.mode-choice:has(input:checked) .art-sparkle { opacity: 1; }
 .mode-art {
   position: relative;
   display: block;
@@ -205,6 +208,14 @@ html {
   .mode-choice { transition: background-color 150ms, border-color 150ms; }
   .mode-choice:hover .mode-art { translate: 0 -2px; }
   .mode-art { transition: translate 150ms; }
+  .mode-choice:has(input:checked) .art-sparkle { animation: sparkle-pop 320ms cubic-bezier(.2, .9, .3, 1.4) both; }
+  @keyframes sparkle-pop { from { scale: 0; } to { scale: 1; } }
+  /* Remapping selected: one pass of colour from K to S, S nudging once as it "receives" the key, then rest. */
+  .art-dot, .art-target { transform-box: fill-box; transform-origin: center; }
+  .mode-choice:has(input:checked) .art-dot { animation: dot-pass 1100ms ease-in-out calc(var(--i) * 120ms) 1; }
+  .mode-choice:has(input:checked) .art-target { animation: target-receive 1100ms ease-in-out 1; }
+  @keyframes dot-pass { 0%, 45%, 100% { scale: 1; } 18% { fill: #9a68dd; scale: 1.4; } }
+  @keyframes target-receive { 0%, 40%, 70%, 100% { scale: 1; } 52% { scale: 1.05; } }
 }
 @media (forced-colors: active) {
   .tab-bar a[aria-current='page'], .mode-choice:has(input:checked) { outline: 2px solid Highlight; outline-offset: -3px; }

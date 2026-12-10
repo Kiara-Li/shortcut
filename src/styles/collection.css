@@ -1,7 +1,7 @@
 /* Collection: app cards act as tabs above one page per app.
    Spacing stays on the 4px scale; type uses the shared size tokens only.
    Surfaces follow one chunky language: 2px edges with a 4px base. */
-.collection-panel, .collection-app {
+.collection-panel, .collection-app, .learn-reward {
   --chunk-line: #e6e4ee;
   --chunk-base: #d8d5e3;
   /* App accent ramp. Illustrator keeps the Crosskey purples. */
@@ -87,19 +87,19 @@
 .collection-panel .achievement-card:hover { border-color: var(--c-soft); border-block-end-color: var(--c-soft-base); background: var(--color-window); }
 .collection-panel .achievement-card.is-unlocked { border-color: var(--c-soft); border-block-end-color: var(--c-soft-base); background: var(--color-window); }
 .collection-panel .achievement-card-front { gap: var(--space-3); padding-block: var(--space-5) var(--space-4); }
-/* Medal A (chosen 2026-12-10): fully flat lilac coin, two short ribbons with a fold where they leave it. */
-.collection-panel .achievement-medal { inline-size: 96px; block-size: 100px; }
-.collection-panel .medal-ribbons { inset-block-start: 56px; inset-inline: 24px; gap: 4px; }
-.collection-panel .medal-ribbons i { inline-size: 22px; block-size: 42px; rotate: 20deg; transform-origin: 50% 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 83%, 0 100%);
+/* Medal A (chosen 2026-12-10), shared by Collection cards and the Learning completion notice: fully flat lilac coin, two short ribbons with a fold where they leave it. */
+:is(.collection-panel, .learn-reward) .achievement-medal { inline-size: 96px; block-size: 100px; }
+:is(.collection-panel, .learn-reward) .medal-ribbons { inset-block-start: 56px; inset-inline: 24px; gap: 4px; }
+:is(.collection-panel, .learn-reward) .medal-ribbons i { inline-size: 22px; block-size: 42px; rotate: 20deg; transform-origin: 50% 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 83%, 0 100%);
   background: linear-gradient(#c9c6d3 0 26px, #e2e0e8 26px); }
-.collection-panel .medal-ribbons i:last-child { rotate: -20deg; }
-.collection-panel .medal-rim { inset: 0 10px auto; block-size: 76px; padding: 6px; border: 0; background: #ebe9f1; box-shadow: none; }
-.collection-panel .medal-face { border: 0; background: #f6f5f9; color: #a9a6b8; }
-.collection-panel .achievement-medal.is-unlocked .medal-ribbons i { background: linear-gradient(var(--c-fold) 0 26px, var(--c-fill) 26px); }
-.collection-panel .achievement-medal.is-unlocked .medal-rim { background: var(--c-soft); }
-.collection-panel .achievement-medal.is-unlocked .medal-face { background: var(--c-wash); color: var(--c-ink); }
-.collection-panel .achievement-title { font-weight: 600; }
-.collection-panel .achievement-card:not(.is-unlocked) .achievement-title { color: var(--color-window-ink-muted); }
+:is(.collection-panel, .learn-reward) .medal-ribbons i:last-child { rotate: -20deg; }
+:is(.collection-panel, .learn-reward) .medal-rim { inset: 0 10px auto; block-size: 76px; padding: 6px; border: 0; background: #ebe9f1; box-shadow: none; }
+:is(.collection-panel, .learn-reward) .medal-face { border: 0; background: #f6f5f9; color: #a9a6b8; }
+:is(.collection-panel, .learn-reward) .achievement-medal.is-unlocked .medal-ribbons i { background: linear-gradient(var(--c-fold) 0 26px, var(--c-fill) 26px); }
+:is(.collection-panel, .learn-reward) .achievement-medal.is-unlocked .medal-rim { background: var(--c-soft); }
+:is(.collection-panel, .learn-reward) .achievement-medal.is-unlocked .medal-face { background: var(--c-wash); color: var(--c-ink); }
+:is(.collection-panel, .learn-reward) .achievement-title { font-weight: 600; }
+:is(.collection-panel, .learn-reward) .achievement-card:not(.is-unlocked) .achievement-title { color: var(--color-window-ink-muted); }
 
 /* Back: one sentence on a lilac wash, centred under a small coin. */
 .collection-panel .achievement-card-back { align-items: center; justify-content: center; gap: var(--space-4); padding: var(--space-5) var(--space-4) var(--space-4); border-radius: calc(var(--radius-card) - 2px); background: var(--c-wash); text-align: center; }

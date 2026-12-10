@@ -17,16 +17,20 @@ function Keycap({ x, y, label, tone, rotate = 0, size = 44 }: { x: number; y: nu
   </g>
 }
 
-/** Solid four-point star; the waist is a third of its reach so it reads at small sizes. */
-const Sparkle = ({ x, y, r = 10 }: { x: number; y: number; r?: number }) => {
+/** Solid four-point star, shown only on the selected mode; the waist is a third of its reach so it reads at small sizes.
+ * Rotation is baked into the points: a transform attribute would fight the CSS pop-in scale and throw the star off its spot. */
+const Sparkle = ({ x, y, r = 10, rotate = 0 }: { x: number; y: number; r?: number; rotate?: number }) => {
   const w = r / 3
-  return <polygon points={`${x},${y - r} ${x + w},${y - w} ${x + r},${y} ${x + w},${y + w} ${x},${y + r} ${x - w},${y + w} ${x - r},${y} ${x - w},${y - w}`} fill="#c6d422" />
+  const t = rotate * Math.PI / 180
+  const points = [[0, -r], [w, -w], [r, 0], [w, w], [0, r], [-w, w], [-r, 0], [-w, -w]]
+    .map(([px, py]) => `${(x + px * Math.cos(t) - py * Math.sin(t)).toFixed(2)},${(y + px * Math.sin(t) + py * Math.cos(t)).toFixed(2)}`).join(' ')
+  return <polygon className="art-sparkle" points={points} fill="#c6d422" />
 }
 
 /** Learning: a hint card shows the new key and you press it yourself. Remapping: your old key turns into the new one. */
 function ModeIllustration({ mode, targetKeys }: { mode: 'learn' | 'remap'; targetKeys: string }) {
   return <svg className={`mode-art mode-art-${mode}`} viewBox="0 0 168 112" aria-hidden="true" focusable="false">
-    <ellipse cx="84" cy="104" rx="64" ry="5" fill="#f1eef8" />
+    <ellipse className="art-ground" cx="84" cy="104" rx="64" ry="5" />
     {mode === 'learn' ? <>
       <Keycap x={14} y={50} label="K" tone="plain" rotate={-6} />
       <polygon points="84,74 98,78 70,90" fill="#c3a8e8" />
@@ -38,12 +42,13 @@ function ModeIllustration({ mode, targetKeys }: { mode: 'learn' | 'remap'; targe
       <rect x="84" y="66" width="56" height="3" rx="1.5" fill="#ece6f7" />
       <Sparkle x={155} y={14} />
     </> : <>
-      <Keycap x={26} y={46} label="K" tone="plain" rotate={-6} />
-      <Keycap x={98} y={46} label={targetKeys} tone="brand" rotate={6} />
-      <circle cx="74" cy="72" r="2.5" fill="#ddcdf3" />
-      <circle cx="84" cy="72" r="2.5" fill="#c3a8e8" />
-      <circle cx="94" cy="72" r="2.5" fill="#b787f2" />
-      <Sparkle x={144} y={36} />
+      <Keycap x={26} y={34} label="K" tone="plain" rotate={-6} />
+      <g className="art-target"><Keycap x={98} y={34} label={targetKeys} tone="brand" rotate={6} /></g>
+      {/* When selected, a pulse travels K → S along these dots: the key is handed over for you. */}
+      <circle className="art-dot" style={{ '--i': 0 } as React.CSSProperties} cx="74" cy="60" r="2.5" fill="#ddcdf3" />
+      <circle className="art-dot" style={{ '--i': 1 } as React.CSSProperties} cx="84" cy="60" r="2.5" fill="#c3a8e8" />
+      <circle className="art-dot" style={{ '--i': 2 } as React.CSSProperties} cx="94" cy="60" r="2.5" fill="#b787f2" />
+      <Sparkle x={146} y={24} rotate={15} />
     </>}
   </svg>
 }
