@@ -52,6 +52,9 @@ final class TextEntryGuard {
     private var cachedPID: pid_t = 0
     private var checkedAt: TimeInterval = 0
     private var cachedProtection = true
+    /// When focus was last positively confirmed as not text entry (no content is stored).
+    private var clearPID: pid_t = 0
+    private var clearAt: TimeInterval = -.infinity
     private var canvas = CanvasTypingState()
     /// Why the last isProtected() check answered as it did (role names only).
     private(set) var lastReason = ""
@@ -159,7 +162,24 @@ final class TextEntryGuard {
         let attributes = names as? [String] ?? []
         cachedProtection = Self.shouldProtect(role: role, attributes: attributes)
         lastReason = cachedProtection ? "focus \(role.isEmpty ? "no role" : role)" : "none (focus \(role))"
+        if !cachedProtection { clearPID = pid; clearAt = now }
         return cachedProtection
+    }
+
+    /// Between the steps of one remapped sequence (Copy, then Paste in Front). Adobe apps can
+    /// briefly report no focused element while they handle the previous step. The key press itself
+    /// still needed confirmed non-text focus; mid-sequence, only positive text-entry evidence stops
+    /// the rest, and only while that confirmation is under a second old.
+    func isProtectedMidSequence(pid: pid_t, now: TimeInterval) -> Bool {
+        let protected = isProtected(pid: pid, now: now)
+        let clearAge = clearPID == pid ? now - clearAt : .infinity
+        guard Self.continuesSequence(protected: protected, reason: lastReason, clearAge: clearAge) else { return protected }
+        lastReason = "focus unknown mid-sequence, clear \(Int(clearAge * 1000))ms ago"
+        return false
+    }
+
+    static func continuesSequence(protected: Bool, reason: String, clearAge: TimeInterval) -> Bool {
+        protected && reason == "focus unknown" && clearAge >= 0 && clearAge < 1
     }
 
     static func shouldProtect(role: String, attributes: [String]) -> Bool {

@@ -35,8 +35,8 @@ export function Settings({ deck }: { deck: Deck }) {
         <div className="settings-reset-row">
           <span><Presentation size={20} aria-hidden="true" />Demo progress</span>
           <span className="settings-row-actions">
-            <ConfirmAction label="Save" question="Save current progress for demos?" confirmLabel="Save" onConfirm={() => bridge.saveDemo()} />
-            <ConfirmAction label="Restore" question="Go back to the saved demo progress?" confirmLabel="Restore"
+            <ConfirmAction label="Save" question="Save this progress for demos?" confirmLabel="Save" onConfirm={() => bridge.saveDemo()} />
+            <ConfirmAction label="Restore" question="Restore demo progress?" confirmLabel="Restore"
               disabled={!bridge.hasDemo()} onConfirm={() => bridge.restoreDemo()} />
           </span>
         </div>

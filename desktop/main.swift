@@ -327,10 +327,13 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             let demo: [String: Any] = ["achievements": state["achievements"] ?? [String: Any](), "history": history.json,
                                        "historyEnabled": state["historyEnabled"] as? Bool ?? true]
             defaults.set(try? JSONSerialization.data(withJSONObject: demo), forKey: "demoSnapshot")
+            Diagnostics.log("demo progress saved: \((demo["achievements"] as? [String: Any])?.count ?? 0) cards")
             refresh()
         case "restoreDemo":
             guard let data = defaults.data(forKey: "demoSnapshot"),
-                  let demo = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
+                  let demo = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+                Diagnostics.log("demo progress restore: no readable save"); return
+            }
             // Settings (on/off, mode, apps) stay as they are; only progress goes back.
             cancelRemaps(); hideCard(); completion.clear(); followThrough.clear()
             historyEpoch += 1
@@ -338,6 +341,7 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             state["achievements"] = demo["achievements"] as? [String: Any] ?? [:]
             state["history"] = history.json; state["historyEnabled"] = history.isEnabled
             save(); refresh()
+            Diagnostics.log("demo progress restored: \((state["achievements"] as? [String: Any])?.count ?? 0) cards")
         case "requestPermission":
             let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
             _ = AXIsProcessTrustedWithOptions(options)
@@ -623,7 +627,7 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
                       let active = NSWorkspace.shared.frontmostApplication,
                       active.processIdentifier == pid, ShortcutPolicy.isTarget(active.bundleIdentifier, target: selectedTarget) else { return false }
                 self.textEntry.invalidate()
-                return !self.textEntry.isProtected(pid: pid, now: Date().timeIntervalSince1970)
+                return !self.textEntry.isProtectedMidSequence(pid: pid, now: Date().timeIntervalSince1970)
             }, finished: { [weak self] sent in
                 guard let self = self else { return }
                 if self.historyEpoch == recordingEpoch {

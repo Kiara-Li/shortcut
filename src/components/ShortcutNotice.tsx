@@ -43,7 +43,11 @@ export function ShortcutNotice({ card, pressed, phase = 'waiting', completed = f
       onMeasure(Math.ceil(Math.max(element.offsetHeight, element.scrollHeight + borders)))
     }
     const observer = new ResizeObserver(measure)
-    observer.observe(element); measure()
+    observer.observe(element)
+    // Once the popover reaches the panel's current height its own box stops changing,
+    // so also watch its contents (the unfolding tip) or the panel never grows to show them.
+    for (const child of element.children) observer.observe(child)
+    measure()
     return () => observer.disconnect()
   }, [supportsPopover, onMeasure, done, message, step])
 
