@@ -33,6 +33,8 @@ export interface Card {
   toKeys: string | null
   type: CardType
   summary: string
+  /** One sentence for the unlocked card's back: something useful to know in the target app. */
+  tip?: string
   but: string | null
   noMatchAlternative: string | null
   verified: boolean

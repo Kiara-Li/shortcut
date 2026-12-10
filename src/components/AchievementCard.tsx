@@ -53,7 +53,7 @@ function UnlockedCard({ card }: { card: Card }) {
       <span className="achievement-flip-inner">
         <span className="achievement-card-front" aria-hidden={flipped}><CardFront card={card} unlocked /></span>
         <span className="achievement-card-back" aria-hidden={!flipped}>
-          <span id={noteId} className="achievement-teaching-copy">One short sentence about this shortcut goes here.</span>
+          <span id={noteId} className="achievement-teaching-copy">{card.tip ?? card.summary}</span>
           <span className="achievement-from"><span>{card.fromKeys.split(/[+,]/).length >= 3 ? 'Figma' : 'In Figma'}</span><KeySequence keys={card.fromKeys} /></span>
         </span>
       </span>

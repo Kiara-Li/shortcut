@@ -47,6 +47,7 @@
     {
       "id": "copy",
       "action": "Copy",
+      "tip": "Paste with ⌘F or ⌘B to put the copy right in front of or behind the original.",
       "fromKeys": "Cmd+C",
       "toKeys": "Cmd+C",
       "type": "same-key",
@@ -66,6 +67,7 @@
     {
       "id": "scale",
       "action": "Scale",
+      "tip": "Double-click the Scale tool to type an exact percentage instead of dragging.",
       "fromKeys": "K",
       "toKeys": "S",
       "type": "different-key",
@@ -85,6 +87,7 @@
     {
       "id": "rectangle",
       "action": "Rectangle",
+      "tip": "Click once on the canvas, without dragging, to enter an exact width and height.",
       "fromKeys": "R",
       "toKeys": "M",
       "type": "different-key",
@@ -104,6 +107,7 @@
     {
       "id": "ellipse",
       "action": "Ellipse",
+      "tip": "Hold Option while you drag to draw from the center out.",
       "fromKeys": "O",
       "toKeys": "L",
       "type": "different-key",
@@ -123,6 +127,7 @@
     {
       "id": "line",
       "action": "Line",
+      "tip": "Hold Shift to snap the line to 45° angles.",
       "fromKeys": "L",
       "toKeys": "\\",
       "type": "false-friend",
@@ -142,6 +147,7 @@
     {
       "id": "frame",
       "action": "Frame → Artboard",
+      "tip": "Option-drag an artboard to duplicate it along with everything on it.",
       "fromKeys": "F",
       "toKeys": "Shift+O",
       "type": "different-key",
@@ -164,6 +170,7 @@
     {
       "id": "hide",
       "action": "Hide selection",
+      "tip": "⌘⌥3 brings back everything you have hidden.",
       "fromKeys": "Cmd+Shift+H",
       "toKeys": "Cmd+3",
       "type": "different-key",
@@ -183,6 +190,7 @@
     {
       "id": "lock",
       "action": "Lock selection",
+      "tip": "⌘⌥2 unlocks every locked object at once.",
       "fromKeys": "Cmd+Shift+L",
       "toKeys": "Cmd+2",
       "type": "different-key",
@@ -202,6 +210,7 @@
     {
       "id": "duplicate",
       "action": "Duplicate",
+      "tip": "Option-drag an object to drop a copy wherever you let go.",
       "fromKeys": "Cmd+D",
       "toKeys": "Cmd+C, Cmd+F",
       "type": "false-friend",
@@ -221,6 +230,7 @@
     {
       "id": "rulers",
       "action": "Show rulers",
+      "tip": "Drag out of a ruler to pull a guide onto the canvas.",
       "fromKeys": "Shift+R",
       "toKeys": "Cmd+R",
       "type": "different-key",
@@ -240,6 +250,7 @@
     {
       "id": "zoom-fit",
       "action": "Zoom to fit",
+      "tip": "⌘⌥0 fits every artboard in the window, not just the active one.",
       "fromKeys": "Shift+1",
       "toKeys": "Cmd+0",
       "type": "different-key",
@@ -259,6 +270,7 @@
     {
       "id": "move",
       "action": "Move / Select",
+      "tip": "Press A for Direct Selection when you need to move single anchor points.",
       "fromKeys": "V",
       "toKeys": "V",
       "type": "same-key",
@@ -278,6 +290,7 @@
     {
       "id": "pen",
       "action": "Pen",
+      "tip": "Option-drag a handle to break it and turn a smooth point into a corner.",
       "fromKeys": "P",
       "toKeys": "P",
       "type": "same-key",
@@ -297,6 +310,7 @@
     {
       "id": "text",
       "action": "Text",
+      "tip": "Press Esc when you finish typing to get back to the Selection tool.",
       "fromKeys": "T",
       "toKeys": "T",
       "type": "same-key",
@@ -316,6 +330,7 @@
     {
       "id": "group",
       "action": "Group",
+      "tip": "Double-click a group to edit inside it without ungrouping.",
       "fromKeys": "Cmd+G",
       "toKeys": "Cmd+G",
       "type": "same-key",
@@ -354,6 +369,7 @@
     {
       "id": "pencil",
       "action": "Pencil",
+      "tip": "Double-click the Pencil tool to make its lines smoother or more exact.",
       "fromKeys": "Shift+P",
       "toKeys": "N",
       "type": "different-key",
@@ -373,6 +389,7 @@
     {
       "id": "hand",
       "action": "Hand",
+      "tip": "Hold Space to pan with any tool, then let go to return to it.",
       "fromKeys": "H",
       "toKeys": "H",
       "type": "same-key",
@@ -392,6 +409,7 @@
     {
       "id": "slice",
       "action": "Slice",
+      "tip": "For icons and assets, Export for Screens is usually easier than slices.",
       "fromKeys": "S",
       "toKeys": "Shift+K",
       "type": "different-key",
@@ -411,6 +429,7 @@
     {
       "id": "eyedropper",
       "action": "Pick color",
+      "tip": "Shift-click a gradient or image to take a single color instead of the whole look.",
       "fromKeys": "Ctrl+C",
       "toKeys": "I",
       "type": "different-key",
@@ -487,6 +506,7 @@
     {
       "id": "toggle-ui",
       "action": "Show / hide panels",
+      "tip": "Shift+Tab hides the panels but keeps the toolbar.",
       "fromKeys": "Cmd+\\",
       "toKeys": "TAB",
       "type": "different-key",
@@ -543,6 +563,7 @@
     {
       "id": "outlines",
       "action": "Show outlines",
+      "tip": "In Outline view you can click paths that are buried under other shapes.",
       "fromKeys": "Cmd+Shift+O",
       "toKeys": "Cmd+Y",
       "type": "different-key",
@@ -562,6 +583,7 @@
     {
       "id": "pixel-preview",
       "action": "Pixel preview",
+      "tip": "Turn it on when drawing icons to see where edges land on the pixel grid.",
       "fromKeys": "Ctrl+P",
       "toKeys": "Cmd+Alt+Y",
       "type": "different-key",
@@ -650,6 +672,7 @@
     {
       "id": "layers-panel",
       "action": "Layers",
+      "tip": "Option-click an eye icon in the Layers panel to hide every other layer.",
       "fromKeys": "Alt+1",
       "toKeys": "F7",
       "type": "different-key",
@@ -806,6 +829,7 @@
     {
       "id": "zoom-in",
       "action": "Zoom in",
+      "tip": "Option-scroll zooms toward wherever your pointer is.",
       "fromKeys": "+",
       "toKeys": "Cmd+=",
       "type": "different-key",
@@ -829,6 +853,7 @@
     {
       "id": "zoom-out",
       "action": "Zoom out",
+      "tip": "Option-scroll zooms toward wherever your pointer is.",
       "fromKeys": "-",
       "toKeys": "Cmd+-",
       "type": "different-key",
@@ -851,6 +876,7 @@
     {
       "id": "zoom-100",
       "action": "Actual size",
+      "tip": "Double-clicking the Zoom tool also jumps straight to 100%.",
       "fromKeys": "Shift+0",
       "toKeys": "Cmd+1",
       "type": "different-key",
@@ -1003,6 +1029,7 @@
     {
       "id": "cut",
       "action": "Cut",
+      "tip": "Paste with ⌘F to put the cut objects back in exactly the same place.",
       "fromKeys": "Cmd+X",
       "toKeys": "Cmd+X",
       "type": "same-key",
@@ -1022,6 +1049,7 @@
     {
       "id": "paste",
       "action": "Paste",
+      "tip": "⌘⇧V pastes in the same position the object was copied from.",
       "fromKeys": "Cmd+V",
       "toKeys": "Cmd+V",
       "type": "same-key",
@@ -1041,6 +1069,7 @@
     {
       "id": "undo",
       "action": "Undo",
+      "tip": "Undo still works after you save, until you close the document.",
       "fromKeys": "Cmd+Z",
       "toKeys": "Cmd+Z",
       "type": "same-key",
@@ -1060,6 +1089,7 @@
     {
       "id": "redo",
       "action": "Redo",
+      "tip": "Redo only lasts until your next change; after that the undone steps are gone.",
       "fromKeys": "Cmd+Shift+Z",
       "toKeys": "Cmd+Shift+Z",
       "type": "same-key",
@@ -1079,6 +1109,7 @@
     {
       "id": "delete",
       "action": "Delete selection",
+      "tip": "With Direct Selection, Delete removes only the selected anchor points.",
       "fromKeys": "DELETE",
       "toKeys": "DELETE",
       "type": "same-key",
@@ -1156,6 +1187,7 @@
     {
       "id": "export",
       "action": "Export",
+      "tip": "Export for Screens can save each artboard at several sizes and formats in one go.",
       "fromKeys": "Cmd+Shift+E",
       "toKeys": "Cmd+Alt+E",
       "type": "different-key",
@@ -1175,6 +1207,7 @@
     {
       "id": "place-image",
       "action": "Place image",
+      "tip": "Turn off Link in the Place dialog to embed the image in the file.",
       "fromKeys": "Cmd+Shift+K",
       "toKeys": "Cmd+Shift+P",
       "type": "different-key",
@@ -1289,6 +1322,7 @@
     {
       "id": "select-all",
       "action": "Select all",
+      "tip": "⌘⌥A selects only what is on the active artboard.",
       "fromKeys": "Cmd+A",
       "toKeys": "Cmd+A",
       "type": "same-key",
@@ -1308,6 +1342,7 @@
     {
       "id": "ungroup",
       "action": "Ungroup",
+      "tip": "Groups inside groups need another Ungroup for each level.",
       "fromKeys": "Cmd+Shift+G",
       "toKeys": "Cmd+Shift+G",
       "type": "same-key",
@@ -1483,6 +1518,7 @@
     {
       "id": "bring-forward",
       "action": "Bring forward",
+      "tip": "This moves one step within the same layer, never into another layer.",
       "fromKeys": "Cmd+]",
       "toKeys": "Cmd+]",
       "type": "same-key",
@@ -1503,6 +1539,7 @@
     {
       "id": "send-backward",
       "action": "Send backward",
+      "tip": "This moves one step within the same layer, never into another layer.",
       "fromKeys": "Cmd+[",
       "toKeys": "Cmd+[",
       "type": "same-key",
@@ -1523,6 +1560,7 @@
     {
       "id": "bring-front",
       "action": "Bring to front",
+      "tip": "It stays inside its layer; drag it in the Layers panel to move it across layers.",
       "fromKeys": "Cmd+Alt+]",
       "toKeys": "Cmd+Shift+]",
       "type": "different-key",
@@ -1546,6 +1584,7 @@
     {
       "id": "send-back",
       "action": "Send to back",
+      "tip": "It stays inside its layer; drag it in the Layers panel to move it across layers.",
       "fromKeys": "Cmd+Alt+[",
       "toKeys": "Cmd+Shift+[",
       "type": "different-key",
@@ -1569,6 +1608,7 @@
     {
       "id": "nudge-left",
       "action": "Nudge left",
+      "tip": "Set how far each press moves in Settings › General › Keyboard Increment.",
       "fromKeys": "LEFT",
       "toKeys": "LEFT",
       "type": "same-key",
@@ -1588,6 +1628,7 @@
     {
       "id": "big-nudge-left",
       "action": "Big nudge left",
+      "tip": "Shift moves ten times your keyboard increment.",
       "fromKeys": "Shift+LEFT",
       "toKeys": "Shift+LEFT",
       "type": "same-key",
@@ -1607,6 +1648,7 @@
     {
       "id": "nudge-right",
       "action": "Nudge right",
+      "tip": "Set how far each press moves in Settings › General › Keyboard Increment.",
       "fromKeys": "RIGHT",
       "toKeys": "RIGHT",
       "type": "same-key",
@@ -1626,6 +1668,7 @@
     {
       "id": "big-nudge-right",
       "action": "Big nudge right",
+      "tip": "Shift moves ten times your keyboard increment.",
       "fromKeys": "Shift+RIGHT",
       "toKeys": "Shift+RIGHT",
       "type": "same-key",
@@ -1645,6 +1688,7 @@
     {
       "id": "nudge-up",
       "action": "Nudge up",
+      "tip": "Set how far each press moves in Settings › General › Keyboard Increment.",
       "fromKeys": "UP",
       "toKeys": "UP",
       "type": "same-key",
@@ -1664,6 +1708,7 @@
     {
       "id": "big-nudge-up",
       "action": "Big nudge up",
+      "tip": "Shift moves ten times your keyboard increment.",
       "fromKeys": "Shift+UP",
       "toKeys": "Shift+UP",
       "type": "same-key",
@@ -1683,6 +1728,7 @@
     {
       "id": "nudge-down",
       "action": "Nudge down",
+      "tip": "Set how far each press moves in Settings › General › Keyboard Increment.",
       "fromKeys": "DOWN",
       "toKeys": "DOWN",
       "type": "same-key",
@@ -1702,6 +1748,7 @@
     {
       "id": "big-nudge-down",
       "action": "Big nudge down",
+      "tip": "Shift moves ten times your keyboard increment.",
       "fromKeys": "Shift+DOWN",
       "toKeys": "Shift+DOWN",
       "type": "same-key",
@@ -1930,6 +1977,7 @@
     {
       "id": "swap-fill-stroke",
       "action": "Swap fill and stroke",
+      "tip": "Press D to go back to the default white fill and black stroke.",
       "fromKeys": "Shift+X",
       "toKeys": "Shift+X",
       "type": "same-key",
@@ -1950,6 +1998,7 @@
     {
       "id": "join",
       "action": "Join endpoints",
+      "tip": "With a single open path selected, ⌘J closes it.",
       "fromKeys": "Cmd+J",
       "toKeys": "Cmd+J",
       "type": "same-key",
@@ -2368,6 +2417,7 @@
     {
       "id": "text-align-left",
       "action": "Text align left",
+      "tip": "Alignment applies to the whole paragraph, so you can just click inside it.",
       "fromKeys": "Cmd+Alt+L",
       "toKeys": "Cmd+Shift+L",
       "type": "different-key",
@@ -2387,6 +2437,7 @@
     {
       "id": "text-align-center",
       "action": "Text align center",
+      "tip": "Alignment applies to the whole paragraph, so you can just click inside it.",
       "fromKeys": "Cmd+Alt+T",
       "toKeys": "Cmd+Shift+C",
       "type": "different-key",
@@ -2406,6 +2457,7 @@
     {
       "id": "text-align-right",
       "action": "Text align right",
+      "tip": "Alignment applies to the whole paragraph, so you can just click inside it.",
       "fromKeys": "Cmd+Alt+R",
       "toKeys": "Cmd+Shift+R",
       "type": "different-key",
@@ -2425,6 +2477,7 @@
     {
       "id": "text-align-justify",
       "action": "Text align justify",
+      "tip": "The last line stays left; ⌘⇧F justifies the last line too.",
       "fromKeys": "Cmd+Alt+J",
       "toKeys": "Cmd+Shift+J",
       "type": "different-key",
@@ -2577,6 +2630,7 @@
     {
       "id": "font-size-decrease",
       "action": "Font size decrease",
+      "tip": "Change how big each step is in Settings › Type › Size/Leading.",
       "fromKeys": "Cmd+Shift+,",
       "toKeys": "Cmd+Shift+,",
       "type": "same-key",
@@ -2656,6 +2710,7 @@
     {
       "id": "font-size-increase",
       "action": "Font size increase",
+      "tip": "Change how big each step is in Settings › Type › Size/Leading.",
       "fromKeys": "Cmd+Shift+.",
       "toKeys": "Cmd+Shift+.",
       "type": "same-key",
