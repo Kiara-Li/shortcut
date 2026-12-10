@@ -1,14 +1,23 @@
-type Tone = 'current' | 'past' | 'next'
+import type { AppId } from '@/lib/deck'
 
-const PALETTES: Record<Tone, { wall: string; wallShade: string; left: string; right: string; top: string; flag: string; key: string; keyEdge: string; ground: string }> = {
+type Tone = 'current' | 'past' | 'next'
+type Palette = { wall: string; wallShade: string; left: string; right: string; top: string; flag: string; key: string; keyEdge: string; ground: string }
+
+const PALETTES: Record<Tone, Palette> = {
   current: { wall: '#dcd8e6', wallShade: '#c6c1d4', left: '#a98af5', right: '#8c66ea', top: '#3a2470', flag: '#b787f2', key: '#ffffff', keyEdge: '#ddcdf3', ground: '#f1eef8' },
   past: { wall: '#ece6f7', wallShade: '#ddd3f1', left: '#d8c8f8', right: '#c8b1f3', top: '#a88fdb', flag: '#ddcdf3', key: '#ffffff', keyEdge: '#ece3fb', ground: '#f6f3fb' },
   next: { wall: '#efedf3', wallShade: '#e2e0e8', left: '#e2e0e8', right: '#d6d3de', top: '#bdb9c8', flag: '#dcd9e4', key: '#f6f5f9', keyEdge: '#e2e0e8', ground: '#f6f5f9' },
 }
 
+// Photoshop palette: the keep and its walls in Photoshop blues; greys stay shared.
+const PHOTOSHOP: Partial<Record<Tone, Partial<Palette>>> = {
+  current: { left: '#6ec0fa', right: '#3aa3ef', top: '#001e36', flag: '#31a8ff', keyEdge: '#c7e3fb', ground: '#eef6fd' },
+  past: { wall: '#e8eef5', wallShade: '#d8e3ef', left: '#cfe7fc', right: '#b9dcfa', top: '#8ab8de', flag: '#c7e3fb', keyEdge: '#e3f1fd', ground: '#f3f8fd' },
+}
+
 /** Flat tower drawing for a level: grey walls, a purple keep and an empty keycap for a window. */
-export function LevelArt({ tone, className }: { tone: Tone; className?: string }) {
-  const c = PALETTES[tone]
+export function LevelArt({ app, tone, className }: { app: AppId; tone: Tone; className?: string }) {
+  const c = { ...PALETTES[tone], ...(app === 'photoshop' ? PHOTOSHOP[tone] : undefined) }
   const merlons = (xs: number[], y: number, w: number, h: number, fill: string) => xs.map((x) => <rect key={x} x={x} y={y} width={w} height={h} fill={fill} />)
   return <svg className={className} viewBox="0 0 160 132" aria-hidden="true" focusable="false">
     <ellipse cx="80" cy="124" rx="68" ry="6" fill={c.ground} />

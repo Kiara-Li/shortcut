@@ -1,12 +1,30 @@
 /* Collection: app cards act as tabs above one page per app.
    Spacing stays on the 4px scale; type uses the shared size tokens only.
    Surfaces follow one chunky language: 2px edges with a 4px base. */
-.collection-panel {
+.collection-panel, .collection-app {
   --chunk-line: #e6e4ee;
   --chunk-base: #d8d5e3;
-  --chunk-lilac: #ddcdf3;
-  --chunk-lilac-base: #c3a8e8;
-  --chunk-wash: #f3edfc;
+  /* App accent ramp. Illustrator keeps the Crosskey purples. */
+  --c-wash: #f3edfc;
+  --c-soft: #ddcdf3;
+  --c-soft-base: #c3a8e8;
+  --c-fill: #b787f2;
+  --c-fold: #9a68dd;
+  --c-ink: #6500ff;
+  --c-label: #7a4fb5;
+  --c-badge: #2b2440;
+  --c-accent: #c6d422;
+}
+/* Photoshop swaps the same roles for Photoshop blues (approved 2026-12-10). */
+[data-app='photoshop'] {
+  --c-wash: #e9f5fe;
+  --c-soft: #c7e3fb;
+  --c-soft-base: #8fc7f2;
+  --c-fill: #58b4f8;
+  --c-fold: #2f93e0;
+  --c-ink: #0a6cc7;
+  --c-label: #1670c0;
+  --c-badge: #001e36;
 }
 .collection-apps {
   display: flex;
@@ -34,11 +52,11 @@
   scroll-snap-align: start;
 }
 .collection-app:hover { background: var(--color-tile); }
-.collection-app[aria-selected='true'] { border-color: #ddcdf3; border-block-end-color: #c3a8e8; background: #f3edfc; }
+.collection-app[aria-selected='true'] { border-color: var(--c-soft); border-block-end-color: var(--c-soft-base); background: var(--c-wash); }
 .collection-app-text { display: grid; gap: 2px; min-inline-size: 0; }
 .collection-app-name { font-size: var(--text-body); font-weight: 600; line-height: 1.3; }
 .collection-app-count { font-size: var(--text-small); font-variant-numeric: tabular-nums; color: var(--color-window-title); }
-.collection-app[aria-selected='true'] .collection-app-count { color: #7a4fb5; font-weight: 600; }
+.collection-app[aria-selected='true'] .collection-app-count { color: var(--c-label); font-weight: 600; }
 
 /* Level hero: the current tower large with its count badge; the levels either side peek in from the edges. */
 .level-hero { display: grid; justify-items: center; text-align: center; }
@@ -46,11 +64,11 @@
 .level-main { position: relative; display: grid; justify-items: center; }
 .level-art { display: block; inline-size: 184px; block-size: auto; }
 .level-confetti { position: absolute; inset: -12px -24px auto; inline-size: calc(100% + 48px); block-size: auto; pointer-events: none; }
-.level-badge { position: relative; margin-block-start: calc(var(--space-3) * -1); padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: #2b2440; color: #fff; font-size: var(--text-small); font-weight: 600; font-variant-numeric: tabular-nums; }
+.level-badge { position: relative; margin-block-start: calc(var(--space-3) * -1); padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--c-badge); color: #fff; font-size: var(--text-small); font-weight: 600; font-variant-numeric: tabular-nums; }
 .level-peek { position: absolute; inset-block-end: var(--space-5); inline-size: 120px; block-size: auto; }
 .level-peek.is-before { inset-inline-start: -48px; }
 .level-peek.is-after { inset-inline-end: -48px; }
-.level-hero h2 { margin-block-start: var(--space-3); font-size: var(--text-body); font-weight: 600; color: #7a4fb5; }
+.level-hero h2 { margin-block-start: var(--space-3); font-size: var(--text-body); font-weight: 600; color: var(--c-label); }
 
 .collection-results { margin-block-start: var(--space-3); font-size: var(--text-small); color: var(--color-window-ink-muted); }
 .collection-section, .collection-originals { margin-block-start: var(--space-6); }
@@ -66,8 +84,8 @@
 
 /* Cards: white chunky tiles; the medal becomes a plain coin without ribbons. */
 .collection-panel .achievement-card { min-block-size: 0; border: 2px solid var(--chunk-line); border-block-end-width: 4px; border-block-end-color: var(--chunk-base); border-radius: var(--radius-card); background: var(--color-window); }
-.collection-panel .achievement-card:hover { border-color: var(--chunk-lilac); border-block-end-color: var(--chunk-lilac-base); background: var(--color-window); }
-.collection-panel .achievement-card.is-unlocked { border-color: var(--chunk-lilac); border-block-end-color: var(--chunk-lilac-base); background: var(--color-window); }
+.collection-panel .achievement-card:hover { border-color: var(--c-soft); border-block-end-color: var(--c-soft-base); background: var(--color-window); }
+.collection-panel .achievement-card.is-unlocked { border-color: var(--c-soft); border-block-end-color: var(--c-soft-base); background: var(--color-window); }
 .collection-panel .achievement-card-front { gap: var(--space-3); padding-block: var(--space-5) var(--space-4); }
 /* Medal A (chosen 2026-12-10): fully flat lilac coin, two short ribbons with a fold where they leave it. */
 .collection-panel .achievement-medal { inline-size: 96px; block-size: 100px; }
@@ -77,16 +95,16 @@
 .collection-panel .medal-ribbons i:last-child { rotate: -20deg; }
 .collection-panel .medal-rim { inset: 0 10px auto; block-size: 76px; padding: 6px; border: 0; background: #ebe9f1; box-shadow: none; }
 .collection-panel .medal-face { border: 0; background: #f6f5f9; color: #a9a6b8; }
-.collection-panel .achievement-medal.is-unlocked .medal-ribbons i { background: linear-gradient(#9a68dd 0 26px, #b787f2 26px); }
-.collection-panel .achievement-medal.is-unlocked .medal-rim { background: #ddcdf3; }
-.collection-panel .achievement-medal.is-unlocked .medal-face { background: #f3edfc; color: #6500ff; }
+.collection-panel .achievement-medal.is-unlocked .medal-ribbons i { background: linear-gradient(var(--c-fold) 0 26px, var(--c-fill) 26px); }
+.collection-panel .achievement-medal.is-unlocked .medal-rim { background: var(--c-soft); }
+.collection-panel .achievement-medal.is-unlocked .medal-face { background: var(--c-wash); color: var(--c-ink); }
 .collection-panel .achievement-title { font-weight: 600; }
 .collection-panel .achievement-card:not(.is-unlocked) .achievement-title { color: var(--color-window-ink-muted); }
 
 /* Back: one sentence on a lilac wash, centred under a small coin. */
-.collection-panel .achievement-card-back { align-items: center; justify-content: center; gap: var(--space-4); padding: var(--space-5) var(--space-4) var(--space-4); border-radius: calc(var(--radius-card) - 2px); background: var(--chunk-wash); text-align: center; }
+.collection-panel .achievement-card-back { align-items: center; justify-content: center; gap: var(--space-4); padding: var(--space-5) var(--space-4) var(--space-4); border-radius: calc(var(--radius-card) - 2px); background: var(--c-wash); text-align: center; }
 .collection-panel .achievement-card:not(.is-unlocked) .achievement-card-back { background: var(--color-tile); }
-.collection-panel .achievement-from { display: inline-flex; align-items: center; gap: var(--space-2); margin-block-start: auto; padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--color-window); font-size: var(--text-small); font-weight: 600; color: #7a4fb5; white-space: nowrap; }
+.collection-panel .achievement-from { display: inline-flex; align-items: center; gap: var(--space-2); margin-block-start: auto; padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--color-window); font-size: var(--text-small); font-weight: 600; color: var(--c-label); white-space: nowrap; }
 .collection-panel .achievement-teaching-copy { margin-block-start: auto; max-inline-size: 22ch; font-size: var(--text-body); line-height: 1.45; color: var(--color-window-ink); text-wrap: balance; }
 
 /* Hidden originals: riddles until found. */
@@ -97,23 +115,23 @@
   gap: var(--space-3);
   block-size: 100%;
   padding: var(--space-5) var(--space-3) var(--space-4);
-  border: 2px dashed var(--chunk-lilac-base);
+  border: 2px dashed var(--c-soft-base);
   border-radius: var(--radius-card);
-  background: var(--chunk-wash);
+  background: var(--c-wash);
   text-align: center;
 }
-.original-medal { display: grid; place-items: center; inline-size: 88px; block-size: 88px; border-radius: var(--radius-pill); background: var(--color-window); box-shadow: inset 0 -4px 0 var(--chunk-lilac); }
-.original-medal > span { font-size: var(--text-page-heading); font-weight: 600; color: var(--color-brand-tint); }
+.original-medal { display: grid; place-items: center; inline-size: 88px; block-size: 88px; border-radius: var(--radius-pill); background: var(--color-window); box-shadow: inset 0 -4px 0 var(--c-soft); }
+.original-medal > span { font-size: var(--text-page-heading); font-weight: 600; color: var(--c-fill); }
 .original-riddle { font-size: var(--text-body); font-weight: 600; line-height: 1.35; color: var(--color-window-ink); }
 
 /* Shortcuts row: the heading for every group below, with search tucked in at the end. */
 .shortcuts-bar { display: flex; align-items: center; gap: var(--space-4); min-block-size: 44px; margin-block-start: var(--space-8); }
 .shortcuts-bar h2 { font-size: var(--text-heading); font-weight: 600; letter-spacing: -0.02em; }
-.shortcuts-search-toggle { display: grid; place-items: center; margin-inline-start: auto; inline-size: 40px; block-size: 40px; border-radius: var(--radius-pill); background: var(--chunk-wash); color: #6500ff; cursor: pointer; }
-.shortcuts-search-toggle:hover { background: var(--chunk-lilac); }
-.shortcuts-search { flex: 1; display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; min-block-size: 44px; padding-inline: var(--space-3) var(--space-1); border: 2px solid var(--chunk-lilac); border-radius: var(--radius-pill); background: var(--color-window); color: var(--color-window-ink); }
-.shortcuts-search:focus-within { border-color: #b787f2; }
-.shortcuts-search > svg { flex-shrink: 0; color: #7a4fb5; }
+.shortcuts-search-toggle { display: grid; place-items: center; margin-inline-start: auto; inline-size: 40px; block-size: 40px; border-radius: var(--radius-pill); background: var(--c-wash); color: var(--c-ink); cursor: pointer; }
+.shortcuts-search-toggle:hover { background: var(--c-soft); }
+.shortcuts-search { flex: 1; display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; min-block-size: 44px; padding-inline: var(--space-3) var(--space-1); border: 2px solid var(--c-soft); border-radius: var(--radius-pill); background: var(--color-window); color: var(--color-window-ink); }
+.shortcuts-search:focus-within { border-color: var(--c-fill); }
+.shortcuts-search > svg { flex-shrink: 0; color: var(--c-label); }
 .shortcuts-search input { flex: 1; min-inline-size: 0; min-block-size: 36px; border: 0; background: transparent; font: inherit; font-size: var(--text-body); color: inherit; outline: none; }
 .shortcuts-search input::placeholder { color: var(--color-window-title); }
 .shortcuts-search input::-webkit-search-cancel-button { display: none; }
@@ -130,6 +148,21 @@
   .collection-app, .collection-panel .achievement-card { transition: background-color 150ms, border-color 150ms, transform 120ms ease-out; }
   .collection-app:active, .collection-panel .achievement-card:active { transform: translateY(2px); }
   .shortcuts-search { animation: collection-search-open 160ms ease-out; transform-origin: right center; }
+}
+/* Each time a collection opens: the tower pops up, confetti bursts from behind it, then the badge and name land. */
+@keyframes level-rise { 0% { opacity: 0; scale: .6; translate: 0 16px; } 60% { opacity: 1; scale: 1.06; translate: 0 -4px; } 100% { scale: 1; translate: 0 0; } }
+@keyframes level-pop { 0% { opacity: 0; scale: .4; } 70% { opacity: 1; scale: 1.12; } 100% { scale: 1; } }
+@keyframes level-fade-up { from { opacity: 0; translate: 0 6px; } }
+@keyframes confetti-burst { 0% { opacity: 0; translate: var(--dx) var(--dy); scale: .3; } 40% { opacity: 1; } 100% { translate: 0 0; scale: 1; } }
+@keyframes peek-in-left { from { opacity: 0; translate: -24px 0; } }
+@keyframes peek-in-right { from { opacity: 0; translate: 24px 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .level-art { transform-origin: 50% 100%; animation: level-rise 560ms cubic-bezier(.3, 1.3, .5, 1) 80ms both; }
+  .confetti-piece { animation: confetti-burst 640ms cubic-bezier(.2, .9, .3, 1) calc(260ms + var(--i) * 25ms) both; }
+  .level-badge { animation: level-pop 380ms cubic-bezier(.3, 1.4, .5, 1) 460ms both; }
+  .level-hero h2 { animation: level-fade-up 320ms ease-out 560ms both; }
+  .level-peek.is-before { animation: peek-in-left 420ms ease-out 200ms both; }
+  .level-peek.is-after { animation: peek-in-right 420ms ease-out 200ms both; }
 }
 @media (max-width: 540px) {
 }

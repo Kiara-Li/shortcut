@@ -9,10 +9,13 @@ import { ScreenHeading, WindowFrame } from '@/components/WindowFrame'
 import { collectionCards, GROUPS, groupOf, matchesQuery, originalsFor } from '@/lib/collection'
 import { APPS, DECKS, type AppId, type Deck } from '@/lib/deck'
 
+const ORDER: AppId[] = ['illustrator', 'photoshop']
+
 /** One collection per app. Browsing an app never changes the active mapping pair. */
 export function Achievements({ deck }: { deck: Deck }) {
   const achievements = useAchievements()
-  const collections = DECKS.filter((item) => item.from === deck.from)
+  // Illustrator leads so the demo opens on the larger collection; this order is local to the page.
+  const collections = DECKS.filter((item) => item.from === deck.from).sort((a, b) => ORDER.indexOf(a.to) - ORDER.indexOf(b.to))
   const [target, setTarget] = useState<AppId>(deck.to)
   const [direction, setDirection] = useState<'forward' | 'backward' | 'none'>('none')
   const [query, setQuery] = useState('')
@@ -55,7 +58,7 @@ export function Achievements({ deck }: { deck: Deck }) {
         const selected = index === selectedIndex
         return <button key={item.deck.to} ref={(element) => { tabs.current[index] = element }} type="button" role="tab"
           id={tabId(item.deck.to)} aria-selected={selected} tabIndex={selected ? 0 : -1}
-          className="collection-app" onClick={() => select(index)}>
+          data-app={item.deck.to} className="collection-app" onClick={() => select(index)}>
           <AppIcon app={item.deck.to} size={40} />
           <span className="collection-app-text">
             <span className="collection-app-name">{APPS[item.deck.to].name}</span>
@@ -65,8 +68,8 @@ export function Achievements({ deck }: { deck: Deck }) {
       })}
     </div>
 
-    <div key={current.to} role="tabpanel" aria-labelledby={tabId(current.to)} className="collection-panel" data-direction={direction}>
-      <LevelTrack id={`${current.to}-progress`} app={APPS[current.to].name} unlocked={summary.count} total={summary.cards.length} />
+    <div key={current.to} role="tabpanel" aria-labelledby={tabId(current.to)} className="collection-panel" data-app={current.to} data-direction={direction}>
+      <LevelTrack app={current.to} id={`${current.to}-progress`} name={APPS[current.to].name} unlocked={summary.count} total={summary.cards.length} />
       <CollectionSearch key={`search-${current.to}`} app={APPS[current.to].name} query={query} onQuery={setQuery} />
       {query && <p className="collection-results" role="status">{visible.length ? `${visible.length} shortcut${visible.length === 1 ? '' : 's'} for “${query.trim()}”` : `No shortcuts match “${query.trim()}”`}</p>}
       {GROUPS.map((group) => {

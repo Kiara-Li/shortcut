@@ -40,7 +40,7 @@ Crosskey 是 macOS 快捷键迁移辅助工具。用户熟悉来源软件的快�
 1. **目标软件自动切换**：根据当前前台软件自动设置 To（在 Illustrator 中自动变为 Illustrator，在 Photoshop 中自动变为 Photoshop），避免选错目标导致“不工作”。起因：用户在 Illustrator 中使用，面板目标仍是 Photoshop，映射完全不触发。实现时注意：现有 `setPair` 会把总开关重置为 Off、取消队列并清空 Learning，自动切换不能沿用这一行为；只在切换到受支持的 Adobe 软件时改变，其他软件保持不变。
 2. **菜单栏面板键盘切换**：Learning / Remapping 可用左右方向键切换；其他选项（From/To 等）以后也可考虑键盘切换，待讨论。
 3. **Collection 奖章定稿（2026-12-10）**：用户选定 A · Flat lilac：完全扁平无高光/阴影；浅紫外圈 `#ddcdf3`、更浅紫面 `#f3edfc`、深紫图标 `#6500ff`；两条短飘带 `#b787f2` 紧贴奖牌，出口处折痕 `#9a68dd`；未解锁同形浅灰。悬停保持原位翻面动画。
-4. **奖赏系统重做**：Collection 前端已实现（2026-12-10，分支 `photoshop-remap`）：每个软件一张卡片切换、城堡插画等级（Starter/Beginner/Intermediate/Advanced/Expert，按数量四等分）、Shortcuts 行内搜索、可收起分组、卡片背面一句话 + Figma 键。仍待实现原生端：Learning 初见即解锁（含同键卡片）、解锁/升级彩带庆祝、originals 解锁路径与真实数据；Remapping 初见是否解锁待用户决定。
+4. **奖赏系统重做**：Collection 前端已实现（2026-12-10，分支 `photoshop-remap`）：每个软件一张卡片切换、城堡插画等级（Starter/Beginner/Intermediate/Advanced/Expert，按数量四等分）、Shortcuts 行内搜索、可收起分组、卡片背面一句话 + Figma 键；Illustrator 排在前面；每次进入页面或切换软件播放庆祝动画；Illustrator 用 Crosskey 紫色，Photoshop 页面整体用 Photoshop 蓝（用户确认保留，底部导航栏仍为紫色）。仍待实现原生端：Learning 初见即解锁（含同键卡片）、解锁/升级彩带庆祝、originals 解锁路径与真实数据；Remapping 初见是否解锁待用户决定。
 
 ## 已确定的设计约定
 
