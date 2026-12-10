@@ -54,11 +54,11 @@ Crosskey 是 macOS 快捷键迁移辅助工具。用户熟悉来源软件的快�
 
 **一开始提出、尚未处理**
 5. Photoshop 10 项实测与修复（已暂停，见 `docs/photoshop-validation.md`）。
-6. 目标软件自动切换（见上一节第 1 项）。
-7. 菜单栏面板方向键切换 Learning / Remapping（见上一节第 2 项）。
+6. ~~目标软件自动切换~~：已实现（`ba56c48`），切到 Illustrator/Photoshop 时 To 跟随，不关总开关、不改模式。待实机验证。
+7. ~~菜单栏面板方向键切换~~：已实现（2026-12-10），面板打开时 ← 选 Learning、→ 选 Remapping（无修饰键；原生菜单展开时不拦截）。待实机验证。
 8. 老师反馈：去掉 “Figma Mode” 命名、改为中性总开关；Remapping 通知尺寸和品牌感（双键帽方案需先给用户看，不擅自改 Learning 卡）。
-9. `notification.css` 里的硬编码 px 字号统一到现有字号 token。
-10. 检查 `TextEntryGuard` 在 Photoshop 中“焦点未知”时的保护行为。
+9. ~~`notification.css` 小字号统一~~：11/12/13px → `--text-small`，20px → `--text-heading`。Learning 等待卡的大标题 40/28px 和目标键 27px 按用户“front waiting 保持原样”保留。
+10. `TextEntryGuard` 已复查：焦点未知时保护（不转换）是有意的保守行为，不放宽。本机日志只出现两次短暂的 `focus unknown`，之后均为 `protected=false`；诊断行现加入 `app=` 目标名，Photoshop 实测时据此判断是否常驻。
 11. 讨论：Learning 提示卡里的奖章是否也换成 Collection 的 A 样式。
 12. 可选：每一级城堡插画加入细节变化（多一座塔、多一面旗等）。
 

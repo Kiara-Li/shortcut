@@ -259,6 +259,8 @@ final class ModePopoverController: NSViewController {
     }
     @objc private func changed() { onToggle(modeSwitch.state == .on) }
     @objc private func selectedMode(_ sender: NSButton) { onSelect(sender.tag == 0 ? .learn : .remap) }
+    /// Left / right arrow keys move between the two side-by-side mode choices.
+    func selectMode(_ mode: InteractionMode) { onSelect(mode) }
     @objc private func selectedTarget() {
         if let target = targetPicker.selectedItem?.representedObject as? String { onTarget(target) }
     }
@@ -325,6 +327,11 @@ final class ModePanel {
             guard let self = self else { return event }
             if self.trackingMenu { return event }
             if event.type == .keyDown, event.keyCode == 53 { self.performClose(nil); return nil }
+            if event.type == .keyDown, event.window === self.panel, event.keyCode == 123 || event.keyCode == 124,
+               event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty,
+               let controller = self.contentViewController as? ModePopoverController {
+                controller.selectMode(event.keyCode == 123 ? .learn : .remap); return nil
+            }
             if event.window === self.panel { return event }
             if event.type != .keyDown && !self.panel.frame.contains(NSEvent.mouseLocation) && !self.anchorFrame.contains(NSEvent.mouseLocation) { self.performClose(nil) }
             return event
