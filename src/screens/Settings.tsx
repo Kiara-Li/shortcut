@@ -1,10 +1,11 @@
-import { Presentation, RotateCcw } from 'lucide-react'
+import { Accessibility, Presentation, RotateCcw } from 'lucide-react'
 import { bridge, usePair } from '@/bridge'
-import { isDesktop, useDesktopStatus } from '@/bridge/desktop'
+import { desktopCommand, isDesktop, useDesktopStatus } from '@/bridge/desktop'
 import { resetPreviewPreferences } from '@/bridge/preview'
 import { ConfirmAction } from '@/components/ConfirmAction'
 import { KeyboardModeControl, ModeHotKeyPicker } from '@/components/KeyboardModeControl'
 import { PairForm, SourceAppField } from '@/components/PairForm'
+import { Button } from '@/components/ui/button'
 import { ScreenHeading, WindowFrame } from '@/components/WindowFrame'
 import type { Deck } from '@/lib/deck'
 
@@ -46,6 +47,11 @@ export function Settings({ deck }: { deck: Deck }) {
             bridge.resetAll()
             if (!isDesktop) resetPreviewPreferences()
           }} />
+        </div>
+        {/* Opens System Settings › Privacy & Security › Accessibility, and asks macOS to list Crosskey there. */}
+        <div className="settings-reset-row">
+          <span><Accessibility size={20} aria-hidden="true" />Accessibility</span>
+          <Button type="button" variant="ghost" className="reset-button" onClick={() => desktopCommand('requestPermission')}>Open</Button>
         </div>
       </div>
     </div>
