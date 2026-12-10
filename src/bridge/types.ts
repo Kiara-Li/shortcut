@@ -45,7 +45,9 @@ export interface AchievementEntry {
   from: AppId
   to: AppId
   unlockedAt: number
-  method: 'shortcut' | 'self-reported'
+  method: 'shortcut' | 'self-reported' | 'original'
+  /** Added before a demo so the collection starts past Starter; safe to remove. */
+  demo?: boolean
 }
 
 export interface Bridge {

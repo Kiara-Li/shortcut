@@ -61,6 +61,7 @@ Crosskey 是 macOS 快捷键迁移辅助工具。用户熟悉来源软件的快�
 10. `TextEntryGuard` 已复查：焦点未知时保护（不转换）是有意的保守行为，不放宽。本机日志只出现两次短暂的 `focus unknown`，之后均为 `protected=false`；诊断行现加入 `app=` 目标名，Photoshop 实测时据此判断是否常驻。
 11. 讨论：Learning 提示卡里的奖章是否也换成 Collection 的 A 样式。
 12. 可选：每一级城堡插画加入细节变化（多一座塔、多一面旗等）。
+13. 演示数据（2026-12-10，用户要求）：Preview 的 UserDefaults 里预先解锁了 13 张不常用卡片（Illustrator 10 张、Photoshop 3 张，带 `"demo": true`），让两个集合从 Beginner 开始；常用演示卡（Scale、Rectangle 等）不动。删除时只删带 `demo` 的条目。
 
 ## 已确定的设计约定
 
