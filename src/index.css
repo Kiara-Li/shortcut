@@ -250,8 +250,8 @@ label:has(input:focus-visible) {
   background: var(--color-window-ink);
   translate: 0;
 }
-.mode-switch:checked { background: var(--color-brand); border-color: var(--color-brand-soft); }
-.mode-switch:checked::before { justify-self: start; translate: var(--switch-thumb-shift, 18px); }
+.mode-switch[data-on='true'] { background: var(--color-brand); border-color: var(--color-brand-soft); }
+.mode-switch[data-on='true']::before { justify-self: start; translate: var(--switch-thumb-shift, 18px); }
 
 @media (prefers-reduced-motion: no-preference) {
   .celebration-toast { animation: card-in 0.2s ease-out; }

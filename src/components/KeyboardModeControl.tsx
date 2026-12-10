@@ -63,18 +63,27 @@ export function KeyboardModeControl({ status, deck }: { status: DesktopStatus | 
     <div className="section-title-row">
       <h2 id="mode-title" className="section-title">Mode</h2>
       <span className="mode-state" aria-hidden="true">{enabled ? 'On' : 'Off'}</span>
-      <input id="mode-enabled" name="mode-enabled" type="checkbox" role="switch" checked={enabled} className="mode-switch" aria-labelledby="mode-title"
-        onChange={(event) => status ? desktopCommand('setKeyboardMode', event.target.checked ? 'figma' : 'native') : setPreviewPreferences({ enabled: event.target.checked })} />
+      {/* The native app is the source of truth: the look follows `enabled`, and a click asks for the opposite of it,
+          so a missed update can never leave the switch looking or acting out of step. */}
+      <input id="mode-enabled" name="mode-enabled" type="checkbox" role="switch" checked={enabled} data-on={enabled} className="mode-switch" aria-labelledby="mode-title"
+        onChange={() => status ? desktopCommand('setKeyboardMode', enabled ? 'native' : 'figma') : setPreviewPreferences({ enabled: !enabled })} />
     </div>
     <fieldset className="settings-panel mode-panel">
     <legend className="sr-only">How shortcuts work</legend>
     <div className="mode-choice-grid">
-      {([{ id: 'learn', label: 'Learning' }, { id: 'remap', label: 'Remapping' }] as const).map((choice) => <label className="mode-choice" key={choice.id}>
+      {([{ id: 'learn', label: 'Learning' }, { id: 'remap', label: 'Remapping' }] as const).map((choice) => {
+        const select = () => {
+          if (mode === choice.id) return
+          if (status) desktopCommand('setInteractionMode', choice.id)
+          else setPreviewPreferences({ mode: choice.id })
+        }
+        return <label className="mode-choice" key={choice.id} data-selected={mode === choice.id}>
+        {/* onClick as well: it fires even when the page already shows this choice as checked. */}
         <input type="radio" name="interaction-mode" className="sr-only" value={choice.id} checked={mode === choice.id}
-          onChange={() => status ? desktopCommand('setInteractionMode', choice.id) : setPreviewPreferences({ mode: choice.id })} />
+          onChange={select} onClick={select} />
         <ModeIllustration mode={choice.id} targetKeys={targetKeys} />
         <span className="mode-choice-title">{choice.label}</span>
-      </label>)}
+      </label>})}
     </div>
     {status && !status.accessibility && <div className="mode-notice" role="status"><span>Accessibility access needed</span><Button type="button" onClick={() => desktopCommand('requestPermission')}>Allow access</Button></div>}
     {status?.secureInput && <p className="mode-notice" role="status">Keyboard input protected</p>}

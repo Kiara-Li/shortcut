@@ -23,8 +23,8 @@ export function History() {
     <div className="history-controls" role="group" aria-label="History controls">
       <label className="history-recording">
         <span>Record history</span>
-        <input name="history-enabled" type="checkbox" role="switch" className="mode-switch" checked={recording}
-          onChange={(event) => bridge.setHistoryEnabled(event.target.checked)} />
+        <input name="history-enabled" type="checkbox" role="switch" className="mode-switch" checked={recording} data-on={recording}
+          onChange={() => bridge.setHistoryEnabled(!recording)} />
       </label>
       <ConfirmAction label="Clear history" question="Clear history?" confirmLabel="Clear" disabled={entries.length === 0}
         onConfirm={() => bridge.clearHistory()} />

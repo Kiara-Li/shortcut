@@ -35,9 +35,9 @@ html:not([data-overlay='true']) body { background: #fff; color: #303442; }
 .app-page .settings-panel, .app-page .history-list,
 .app-page .history-empty { box-shadow: 0 2px 6px rgb(41 35 77 / .025); }
 .app-page .mode-choice { background: #fff; border-color: #9590a7; }
-.app-page .mode-choice:has(input:checked) { border-color: #ab88d7; background: var(--color-mode-selected); box-shadow: 0 3px 0 #ddd0ed; }
+.app-page .mode-choice[data-selected='true'] { border-color: #ab88d7; background: var(--color-mode-selected); box-shadow: 0 3px 0 #ddd0ed; }
 .app-page .mode-switch { background: #dddde5; border-color: #8b879a; }
-.app-page .mode-switch:checked { background: #c6d422; border-color: #9ca81f; }
+.app-page .mode-switch[data-on='true'] { background: #c6d422; border-color: #9ca81f; }
 .app-page .mode-switch::before { background: #fff; box-shadow: 0 1px 3px rgb(36 32 60 / .14); }
 .app-page .app-select { border-color: #8b879a; }
 .tab-bar a:hover { background: #eae7f6; }
@@ -53,5 +53,5 @@ html:not([data-overlay='true']) body { background: #fff; color: #303442; }
 @media (forced-colors: active) {
   .app-page, .tab-bar, .confirm-dialog, .select-menu { color: CanvasText; background: Canvas; }
   .app-page .mode-choice, .select-trigger { border-color: ButtonText; }
-  .tab-bar a[aria-current='page'], .app-page .mode-choice:has(input:checked) { outline: 2px solid Highlight; }
+  .tab-bar a[aria-current='page'], .app-page .mode-choice[data-selected='true'] { outline: 2px solid Highlight; }
 }
