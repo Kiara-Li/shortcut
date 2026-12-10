@@ -12,9 +12,12 @@
 .select-option[data-highlighted] { background: #e9e4f2; box-shadow: inset 0 0 0 1px #bba9cd; }
 .select-option-icon { inline-size: 32px; block-size: 32px; align-items: center; justify-content: center; }
 .select-option-icon > * { transform: scale(.6666667); flex-shrink: 0; }
+/* App menus repeat the trigger's row: same icon size and height, so opening it doesn't change scale. */
+.app-select-menu .select-option { gap: var(--space-4); min-block-size: 64px; padding: var(--space-2) var(--space-3); }
+.app-select-menu .select-option-icon { inline-size: 48px; block-size: 48px; }
+.app-select-menu .select-option-icon > * { transform: none; }
 
 /* A successful save becomes a quiet completed state, rather than another primary action. */
-.save-app-button[data-saved='true'] { background: #f1eafa; color: #65408c; border: 1px solid #cbb8e0; opacity: 1; }
 [data-slot='button']:not(:disabled):active { filter: brightness(.94); }
 .settings-utilities { border-block-start: 1px solid var(--color-field-border); }
 .settings-reset-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-block-size: 72px; padding-block: var(--space-3); border-block-start: 1px solid var(--color-field-border); }

@@ -42,6 +42,26 @@ Crosskey 是 macOS 快捷键迁移辅助工具。用户熟悉来源软件的快�
 3. **Collection 奖章定稿（2026-12-10）**：用户选定 A · Flat lilac：完全扁平无高光/阴影；浅紫外圈 `#ddcdf3`、更浅紫面 `#f3edfc`、深紫图标 `#6500ff`；两条短飘带 `#b787f2` 紧贴奖牌，出口处折痕 `#9a68dd`；未解锁同形浅灰。悬停保持原位翻面动画。
 4. **奖赏系统重做**：Collection 前端已实现（2026-12-10，分支 `photoshop-remap`）：每个软件一张卡片切换、城堡插画等级（Starter/Beginner/Intermediate/Advanced/Expert，按数量四等分）、Shortcuts 行内搜索、可收起分组、卡片背面一句话 + Figma 键；Illustrator 排在前面；每次进入页面或切换软件播放庆祝动画；Illustrator 用 Crosskey 紫色，Photoshop 页面整体用 Photoshop 蓝（用户确认保留，底部导航栏仍为紫色）。仍待实现原生端：Learning 初见即解锁（含同键卡片）、解锁/升级彩带庆祝、originals 解锁路径与真实数据；Remapping 初见是否解锁待用户决定。
 
+## 待完成清单（用户已确认要做，2026-12-10）
+
+按用户要求先记录，之后逐项处理；每项做之前先和用户确认范围。
+
+**Collection 原生接入**
+1. Learning 中第一次按对即解锁（初见解锁），同键卡片也要能解锁；不做“重复按 N 次”的掌握判定。
+2. 解锁和升级时的彩带庆祝：原生端从不发送 achievement，庆祝层目前不会出现；`CelebrationLayer.tsx` 文案还提到不存在的 “Progress” 页面。
+3. originals 隐藏组：核实 Illustrator/Photoshop 独有快捷键数据，并实现“在目标软件里直接按下”的解锁路径（现为 `originals-draft.json` 草稿）。
+4. 待用户决定：Remapping 中第一次遇到是否也解锁。
+
+**一开始提出、尚未处理**
+5. Photoshop 10 项实测与修复（已暂停，见 `docs/photoshop-validation.md`）。
+6. 目标软件自动切换（见上一节第 1 项）。
+7. 菜单栏面板方向键切换 Learning / Remapping（见上一节第 2 项）。
+8. 老师反馈：去掉 “Figma Mode” 命名、改为中性总开关；Remapping 通知尺寸和品牌感（双键帽方案需先给用户看，不擅自改 Learning 卡）。
+9. `notification.css` 里的硬编码 px 字号统一到现有字号 token。
+10. 检查 `TextEntryGuard` 在 Photoshop 中“焦点未知”时的保护行为。
+11. 讨论：Learning 提示卡里的奖章是否也换成 Collection 的 A 样式。
+12. 可选：每一级城堡插画加入细节变化（多一座塔、多一面旗等）。
+
 ## 已确定的设计约定
 
 - 整个产品界面用英文，日期也明确采用英文格式。

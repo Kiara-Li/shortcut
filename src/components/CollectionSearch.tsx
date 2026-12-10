@@ -19,7 +19,11 @@ export function CollectionSearch({ app, query, onQuery }: { app: string; query: 
   return <div className="shortcuts-bar">
     <h2 id={headingId}>Shortcuts</h2>
     {open
-      ? <form role="search" aria-labelledby={headingId} className="shortcuts-search" onSubmit={(event) => event.preventDefault()}>
+      ? <form role="search" aria-labelledby={headingId} className="shortcuts-search" onSubmit={(event) => event.preventDefault()}
+        onBlur={(event) => {
+          // Clicking anywhere else closes an empty search; typed text stays so its results stay put.
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null) && !query.trim()) setOpen(false)
+        }}>
         <Search size={18} aria-hidden="true" />
         <label htmlFor={id} className="sr-only">Search {app} shortcuts</label>
         <input ref={input} id={id} name="collection-search" type="search" autoComplete="off" spellCheck={false}
