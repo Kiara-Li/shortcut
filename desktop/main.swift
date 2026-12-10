@@ -743,25 +743,25 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let active = status["modeActive"] as? Bool == true
         let allowed = status["accessibility"] as? Bool == true
         let reason: String
-        if !figmaMode { reason = "Figma Mode off · original \(targetName) shortcuts" }
-        else if !allowed { reason = "Figma Mode on · Accessibility access needed" }
-        else if paused { reason = "Figma Mode on · paused" }
-        else if status["secureInput"] as? Bool == true { reason = "Figma Mode on · Secure Input protected" }
-        else if status["inputProtected"] as? Bool == true { reason = "Figma Mode on · text input protected" }
-        else if !active { reason = "Figma Mode on · waiting for \(targetName)" }
+        if !figmaMode { reason = "Off · original \(targetName) shortcuts" }
+        else if !allowed { reason = "On · Accessibility access needed" }
+        else if paused { reason = "On · paused" }
+        else if status["secureInput"] as? Bool == true { reason = "On · Secure Input protected" }
+        else if status["inputProtected"] as? Bool == true { reason = "On · text input protected" }
+        else if !active { reason = "On · waiting for \(targetName)" }
         else { reason = "\(interactionMode.label) on in \(targetName)" }
         // Show when text protection is holding shortcuts back, so a stuck state is visible (Esc clears it).
         menuItem.button?.title = !figmaMode ? "Off" : status["inputProtected"] as? Bool == true ? "On · Text" : "On"
         menuItem.button?.toolTip = reason
         menuItem.button?.setAccessibilityLabel("Crosskey: " + reason)
-        nativeModeItem.title = "Figma Mode: Off — Original shortcuts"
-        figmaModeItem.title = "Figma Mode: On — \(interactionMode.label)"
+        nativeModeItem.title = "Off — Original shortcuts"
+        figmaModeItem.title = "On — \(interactionMode.label)"
         nativeModeItem.state = figmaMode ? .off : .on
         figmaModeItem.state = figmaMode ? .on : .off
         learnModeItem.state = interactionMode == .learn ? .on : .off
         remapModeItem.state = interactionMode == .remap ? .on : .off
         modeStatusItem.title = hotKeyError ?? reason
-        switchModeItem.title = "Toggle Figma Mode (\(modeHotKey.current?.label ?? requestedHotKey.label))"
+        switchModeItem.title = "Turn on / off (\(modeHotKey.current?.label ?? requestedHotKey.label))"
         modePopoverContent.update(enabled: figmaMode, mode: interactionMode, active: active, target: targetName, permission: allowed,
             protected: status["inputProtected"] as? Bool == true || status["secureInput"] as? Bool == true,
             paused: paused, shortcut: modeHotKey.current?.label ?? requestedHotKey.label, error: hotKeyError)

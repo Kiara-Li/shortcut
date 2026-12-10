@@ -23,11 +23,11 @@ Accessibility lets Crosskey recognize and replace supported shortcuts while you 
 
 1. In Crosskey Settings, choose the app you are using and click **Save changes**.
 2. Choose **Learning** or **Remapping**.
-3. Turn **Figma Mode** on, then switch to a canvas in the selected app. Test with a spare document first.
+3. Turn Crosskey on, then switch to a canvas in the selected app. Test with a spare document first.
 
 For example, in Illustrator, Figma’s **K** is associated with Illustrator’s **S** for Scale. Learning shows the target key for you to press; Remapping submits the target key for you. Selecting a tool still leaves the actual drawing or editing to you.
 
-Press **⌘ three times** to toggle Figma Mode. Crosskey starts off after relaunch or changing apps. It preserves native input in other apps and protected text contexts. The beta assumes default US QWERTY keys and Adobe shortcuts.
+Press **⌘ three times** to turn Crosskey on or off. Crosskey starts off after relaunch or changing apps. It preserves native input in other apps and protected text contexts. The beta assumes default US QWERTY keys and Adobe shortcuts.
 
 ## Update or quit
 

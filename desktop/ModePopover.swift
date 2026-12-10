@@ -199,7 +199,7 @@ final class ModePopoverController: NSViewController {
 
         let keyboard = NSImageView(image: NSImage(systemSymbolName: "keyboard", accessibilityDescription: nil)!)
         keyboard.contentTintColor = .secondaryLabelColor
-        let shortcutTitle = NSTextField(labelWithString: "Toggle Figma Mode")
+        let shortcutTitle = NSTextField(labelWithString: "Turn on / off")
         shortcutTitle.font = .systemFont(ofSize: 11)
         shortcutTitle.textColor = .secondaryLabelColor
         shortcutLabel.font = .monospacedSystemFont(ofSize: 11, weight: .medium)
@@ -246,7 +246,7 @@ final class ModePopoverController: NSViewController {
         learnButton.select(mode == .learn); remapButton.select(mode == .remap)
         targetPicker.selectItem(withTitle: target)
         shortcutLabel.stringValue = shortcut
-        shortcutLabel.setAccessibilityLabel("Figma Mode shortcut: " + shortcut)
+        shortcutLabel.setAccessibilityLabel("Turn on or off shortcut: " + (shortcut == "⌘ ×3" ? "press Command three times" : shortcut))
         let issue = error ?? (enabled && !permission ? "Accessibility access needed" : paused ? "Listening paused" : nil)
         issueLabel.stringValue = issue ?? ""
         issueLabel.isHidden = issue == nil

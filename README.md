@@ -17,13 +17,13 @@ No Terminal, Node.js, account or subscription is needed. [Installation help](doc
 
 ## Start using Crosskey
 
-Choose Illustrator or Photoshop in Settings and save your choice. Select a mode and turn **Figma Mode** on.
+Choose Illustrator or Photoshop in Settings and save your choice. Select a mode and turn Crosskey on.
 
 - **Learning** — one target shortcut to try, followed by a brief explanation.
 - **Remapping** — supported Figma shortcuts are sent to the selected app, with a small receipt.
 - **History & Achievements** — review recent use and browse your shortcut collection.
 
-Press **⌘ three times** to turn Figma Mode on or off. This shortcut can be changed in Settings. Crosskey starts off after relaunch; your other apps keep their normal shortcuts.
+Press **⌘ three times** to turn Crosskey on or off. This shortcut can be changed in Settings. Crosskey starts off after relaunch; your other apps keep their normal shortcuts.
 
 ## About this beta
 

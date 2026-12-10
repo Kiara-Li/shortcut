@@ -84,7 +84,7 @@ export function KeyboardModeControl({ status, deck }: { status: DesktopStatus | 
 }
 
 const SWITCH_KEYS = [
-  { id: 'tripleCommand', label: '⌘⌘⌘' },
+  { id: 'tripleCommand', label: '⌘ ×3' },
   { id: 'controlShiftSpace', label: '⌃⇧Space' },
   { id: 'controlOptionBackslash', label: '⌃⌥\\' },
   { id: 'controlOptionReturn', label: '⌃⌥Return' },
@@ -106,10 +106,10 @@ export function ModeHotKeyPicker({ status }: { status: DesktopStatus }) {
     return () => document.removeEventListener('pointerdown', onPointerDown)
   }, [open])
   return <details ref={picker} className="shortcut-picker" onToggle={(event) => setOpen(event.currentTarget.open)}>
-    <summary><Keyboard size={20} aria-hidden="true" /><span>Mode on/off shortcut</span><kbd>{status.modeHotKeyLabel}</kbd><ChevronDown className="shortcut-chevron" size={18} aria-hidden="true" /></summary>
-    <form aria-label="Mode on/off shortcut" onSubmit={(event) => { event.preventDefault(); desktopCommand('setModeHotKey', chosen) }}>
-      <label htmlFor={id} className="sr-only">Mode on/off shortcut</label>
-      <SelectField id={id} name="switch-shortcut" label="Mode on/off shortcut" value={chosen}
+    <summary><Keyboard size={20} aria-hidden="true" /><span>Turn on / off</span><kbd>{status.modeHotKeyLabel}</kbd><ChevronDown className="shortcut-chevron" size={18} aria-hidden="true" /></summary>
+    <form aria-label="Turn on / off" onSubmit={(event) => { event.preventDefault(); desktopCommand('setModeHotKey', chosen) }}>
+      <label htmlFor={id} className="sr-only">Turn on / off</label>
+      <SelectField id={id} name="switch-shortcut" label="Turn on / off" value={chosen}
         options={SWITCH_KEYS.map(key => ({ value: key.id, label: key.label }))}
         onChange={(value) => setChosen(value as DesktopStatus['modeHotKey'])} />
       <Button type="submit" disabled={chosen === status.modeHotKey}>Apply</Button>

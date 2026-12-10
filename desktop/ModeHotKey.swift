@@ -9,7 +9,7 @@ enum ModeHotKey: String, CaseIterable {
 
     var label: String {
         switch self {
-        case .tripleCommand: return "⌘⌘⌘"
+        case .tripleCommand: return "⌘ ×3"  // press Command three times
         case .controlShiftSpace: return "⌃⇧Space"
         case .controlOptionBackslash: return "⌃⌥\\"
         case .controlOptionReturn: return "⌃⌥Return"
