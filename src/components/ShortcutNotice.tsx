@@ -10,8 +10,10 @@ export type NoticePhase = 'waiting' | 'complete' | 'leaving'
 
 /** Shared visual surface for learning, quiet remaps, and the review page. */
 export function ShortcutNotice({ card, pressed, phase = 'waiting', completed = false, step = 0,
-  remap = false, result, onInteraction, onMeasure, topLayer = false }: {
+  remap = false, result, repeat = false, note, onInteraction, onMeasure, topLayer = false }: {
   card: Card | null; pressed: Combo; phase?: NoticePhase; completed?: boolean; step?: number
+  /** Completed before: medal without the drop-in, and no tip. */ repeat?: boolean
+  /** Replaces the tip under the divider (same-key cards). */ note?: string
   remap?: boolean; result?: string; onClose: () => void
   onInteraction?: (active: boolean) => void; onMeasure?: (height: number) => void; topLayer?: boolean
 }) {
@@ -25,7 +27,7 @@ export function ShortcutNotice({ card, pressed, phase = 'waiting', completed = f
   const remapResult = result === 'sent' && targets.length
     ? targets.map(combo => comboLabel(combo)).join(', ')
     : result === 'busy' ? 'Try again' : result === 'cancelled' ? 'Not sent' : 'No shortcut'
-  const message = done && card ? learningMessage(card) : !target ? card?.noMatchAlternative ?? 'No shortcut in this collection.' : null
+  const message = done && card ? repeat ? null : note ?? learningMessage(card) : !target ? card?.noMatchAlternative ?? 'No shortcut in this collection.' : null
   const supportsPopover = topLayer && 'showPopover' in HTMLElement.prototype
 
   useLayoutEffect(() => {
@@ -58,7 +60,7 @@ export function ShortcutNotice({ card, pressed, phase = 'waiting', completed = f
   </article>
 
   return <article ref={ref} popover={supportsPopover ? 'manual' : undefined}
-    className={`shortcut-hint learn-notice${done ? ' is-complete' : ''}${phase === 'leaving' ? ' is-leaving' : ''}`}
+    className={`shortcut-hint learn-notice${done ? ' is-complete' : ''}${done && repeat ? ' is-repeat' : ''}${phase === 'leaving' ? ' is-leaving' : ''}`}
     aria-label={`${action} learning prompt`}
     onFocusCapture={() => onInteraction?.(true)}
     onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) onInteraction?.(false) }}>
@@ -69,7 +71,7 @@ export function ShortcutNotice({ card, pressed, phase = 'waiting', completed = f
       <h2 className={action.length > 12 ? 'is-long' : undefined}>{action}</h2>
       {target && <div className="learn-target-slot">
         {done && card ? <span className="learn-reward" aria-hidden="true">
-          <svg className="learn-reward-rays" viewBox="0 0 96 96" fill="none"><path d="M16 28l-7-5M27 13l-3-8M75 17l5-6M84 35l8-2M81 68l7 4" /></svg>
+          {!repeat && <svg className="learn-reward-rays" viewBox="0 0 96 96" fill="none"><path d="M16 28l-7-5M27 13l-3-8M75 17l5-6M84 35l8-2M81 68l7 4" /></svg>}
           <AchievementBadge card={card} unlocked showStatus={false} />
         </span> : <kbd className={`learn-target${comboLabel(target).length > 3 ? ' is-chord' : ''}`} aria-label={comboSpoken(target)}>{comboLabel(target)}</kbd>}
       </div>}

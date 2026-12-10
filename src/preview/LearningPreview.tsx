@@ -23,8 +23,8 @@ const EXAMPLES: Example[] = [
     alternative: 'Object → Path → Outline Stroke' },
 ]
 
-function LearningNotice({ example, phase, onDismiss, onInteraction }: {
-  example: Example; phase: Phase; onDismiss: () => void; onInteraction: (active: boolean) => void
+function LearningNotice({ example, phase, repeat, onDismiss, onInteraction }: {
+  example: Example; phase: Phase; repeat: boolean; onDismiss: () => void; onInteraction: (active: boolean) => void
 }) {
   // Optional constrained-viewport check uses the real popover and measurement.
   const panelCheck = new URLSearchParams(window.location.search).has('panel')
@@ -33,8 +33,15 @@ function LearningNotice({ example, phase, onDismiss, onInteraction }: {
   const id = example.id === 'artboard' ? 'frame' : example.id === 'outline' ? 'outline-stroke' : example.id
   const card = DECKS.find((deck) => deck.to === 'illustrator')?.cards.find((item) => item.id === id) ?? null
   return <div className="review-notice-wrapper" data-panel-height={panelHeight || undefined}><ShortcutNotice card={card} pressed={parseCombo(card?.fromKeys ?? example.pressed)}
-    phase={phase === 'hidden' ? 'waiting' : phase} completed={phase === 'complete' || phase === 'leaving'}
+    phase={phase === 'hidden' ? 'waiting' : phase} completed={phase === 'complete' || phase === 'leaving'} repeat={repeat}
     onClose={onDismiss} onInteraction={onInteraction} topLayer={panelCheck} onMeasure={panelCheck ? measure : undefined} /></div>
+}
+
+/** Same-key card (V → V): shown once, already finished, on its first press. */
+function SameKeySample() {
+  const card = DECKS.find((deck) => deck.to === 'illustrator')?.cards.find((item) => item.fromKeys === item.toKeys) ?? null
+  return <div className="review-notice-wrapper"><ShortcutNotice card={card} pressed={parseCombo(card?.fromKeys ?? 'V')} completed phase="complete"
+    note="Same key in Illustrator." onClose={() => {}} /></div>
 }
 
 /** The Remapping receipt for the same example, so all notification states can be reviewed in one place. */
@@ -52,6 +59,8 @@ export default function LearningPreview() {
   const [interacting, setInteracting] = useState(false)
   const [announcement, setAnnouncement] = useState('')
   const [showRemap, setShowRemap] = useState(false)
+  const [repeat, setRepeat] = useState(false)
+  const [showSameKey, setShowSameKey] = useState(false)
   const replay = useRef<HTMLButtonElement>(null)
   const noticeRegion = useRef<HTMLDivElement>(null)
   const example = EXAMPLES.find((item) => item.id === exampleId)!
@@ -129,8 +138,8 @@ export default function LearningPreview() {
         <div className="review-stage" tabIndex={0} aria-label={`Interactive preview. ${example.target ? `Press ${example.target} to complete.` : 'No direct shortcut for this action.'}`}>
           <div className="review-stage-label" aria-hidden="true"><span /><span />WORKSPACE</div>
           <div className="review-notice-position" ref={noticeRegion} role="region" aria-label="Learning notifications">
-            {showRemap ? <RemapSample example={example} />
-              : phase !== 'hidden' && <LearningNotice key={example.id} example={example} phase={phase} onDismiss={dismiss} onInteraction={setInteracting} />}
+            {showRemap ? <RemapSample example={example} /> : showSameKey ? <SameKeySample />
+              : phase !== 'hidden' && <LearningNotice key={example.id + repeat} example={example} phase={phase} repeat={repeat} onDismiss={dismiss} onInteraction={setInteracting} />}
           </div>
           <div className="review-stage-caption">
             {phase === 'hidden' ? <><Check size={18} /><span>Back to work.</span></>
@@ -141,12 +150,15 @@ export default function LearningPreview() {
 
         <div className="review-playback" aria-label="Preview state controls">
           <div className="review-state-controls">
-            <button type="button" aria-pressed={!showRemap && phase === 'waiting'} onClick={() => { setShowRemap(false); reset() }}><span>01</span>Waiting</button>
-            <button type="button" disabled={!example.target} aria-pressed={!showRemap && phase === 'complete'}
-              onClick={() => { setShowRemap(false); setPhase('complete'); setPlaying(true); setAnnouncement(`${example.action} completed. ${example.difference}`) }}><span>02</span>Complete</button>
+            <button type="button" aria-pressed={!showRemap && !showSameKey && phase === 'waiting'} onClick={() => { setShowRemap(false); setShowSameKey(false); setRepeat(false); reset() }}><span>01</span>Waiting</button>
+            <button type="button" disabled={!example.target} aria-pressed={!showRemap && !showSameKey && !repeat && phase === 'complete'}
+              onClick={() => { setShowRemap(false); setShowSameKey(false); setRepeat(false); setPhase('complete'); setPlaying(true); setAnnouncement(`${example.action} completed. ${example.difference}`) }}><span>02</span>Complete</button>
             <button type="button" disabled={!example.target} aria-pressed={phase === 'leaving' || phase === 'hidden'}
               onClick={() => { setShowRemap(false); setPhase('leaving'); setPlaying(false) }}><span>03</span>Dismiss</button>
-            <button type="button" aria-pressed={showRemap} onClick={() => setShowRemap(true)}><span>04</span>Remapping</button>
+            <button type="button" aria-pressed={showRemap} onClick={() => { setShowSameKey(false); setShowRemap(true) }}><span>04</span>Remapping</button>
+            <button type="button" disabled={!example.target} aria-pressed={!showRemap && !showSameKey && repeat && phase === 'complete'}
+              onClick={() => { setShowRemap(false); setShowSameKey(false); setRepeat(true); setPhase('complete'); setPlaying(false) }}><span>05</span>Again</button>
+            <button type="button" aria-pressed={showSameKey} onClick={() => { setShowRemap(false); setShowSameKey(true) }}><span>06</span>Same key</button>
           </div>
           <button type="button" className="review-replay" ref={replay} onClick={reset}><RotateCcw size={15} />Replay</button>
         </div>

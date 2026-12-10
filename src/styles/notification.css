@@ -34,6 +34,7 @@
   .shortcut-hint.learn-notice { animation: learn-arrive 180ms ease-out; }
   .learn-reward { animation: learn-reward-in 280ms cubic-bezier(.2, .85, .3, 1.15) both; }
   .learn-reward-rays { animation: learn-rays 650ms ease-out 180ms both; }
+  .learn-notice.is-repeat .learn-reward { animation: none; } /* already earned: no drop-in */
   .learn-notice.is-complete .learn-feedback { overflow: hidden; transform-origin: top center; animation: learn-unfold 420ms cubic-bezier(.2, .8, .3, 1) 320ms both; }
   .learn-notice.is-leaving { animation: learn-fold-away 220ms cubic-bezier(.45, 0, .85, .35) both; }
 }

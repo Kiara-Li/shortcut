@@ -503,6 +503,14 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
                     }
                 }
             }
+            // Learning: a same-key shortcut (V → V) has nothing to practise, so its first press in the
+            // target app unlocks it with a one-time card. Later presses stay silent.
+            if interactionMode == .learn, figmaMode, !paused, inTarget, !protected, AXIsProcessTrusted(),
+               !IsSecureEventInputEnabled(), type == .keyDown,
+               event.getIntegerValueField(.keyboardEventAutorepeat) == 0,
+               let step = ShortcutStep.from(keyCode: code, flags: event.flags), modeSameKeys.contains(step) {
+                DispatchQueue.main.async { self.unlockSameKey(step) }
+            }
             if inTarget, let active = active, type == .keyDown, !protected || code == 53 || code == 36 {
                 textEntry.observeKey(code: code, flags: event.flags, pid: active.processIdentifier, targetIsDesignApp: true)
             }
@@ -613,10 +621,10 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         panel.orderFrontRegardless()
     }
 
-    private func showCard(_ request: [String: Any]) {
+    private func showCard(_ request: [String: Any], arm: Bool = true) {
         guard state["pair"] is [String: Any] else { return }
         learningSession += 1
-        armAchievement(request)
+        if arm { armAchievement(request) } else { completion.clear(); followThrough.clear(); learningCardID = nil }
         panel.ignoresMouseEvents = false
         let screen = screenForHint()
         hintScreen = screen
@@ -627,6 +635,21 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         if overlayReady { emit(cardWeb, "card", next) } else { pendingCard = next }
         panel.orderFrontRegardless()
         // React owns auto-hide; expanded/hovered/focused hints remain available for reading.
+    }
+
+    /// First press of a same-key shortcut in Learning: store the achievement and show the finished card once.
+    private func unlockSameKey(_ step: ShortcutStep) {
+        guard interactionMode == .learn, figmaMode, !paused else { return }
+        let from = (state["pair"] as? [String: String])?["from"] ?? "figma"
+        guard let card = catalog.first(where: { $0.from == from && $0.to == target && $0.intercept && $0.matches(step) }) else { return }
+        var achievements = state["achievements"] as? [String: Any] ?? [:]
+        guard achievements[card.id] == nil else { return }
+        achievements[card.id] = ["cardId": card.id, "from": card.from, "to": card.to,
+            "unlockedAt": Date().timeIntervalSince1970 * 1000, "method": "shortcut"]
+        state["achievements"] = achievements
+        save()
+        let pressed: [String: Any] = ["cmd": step.cmd, "shift": step.shift, "alt": step.alt, "ctrl": step.ctrl, "key": step.key]
+        showCard(["pressed": pressed, "at": NSNull(), "source": "sameKey", "cardId": card.id], arm: false)
     }
 
     private func screenForHint() -> NSScreen {
@@ -693,13 +716,15 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
               panel.isVisible, interactionMode == .learn, figmaMode, !paused else { return }
         // Every practice gets feedback; only the first completion earns a stored achievement.
         var achievements = state["achievements"] as? [String: Any] ?? [:]
-        if achievements[card.id] == nil {
+        let firstTime = achievements[card.id] == nil
+        if firstTime {
             achievements[card.id] = ["cardId": card.id, "from": card.from, "to": card.to,
                 "unlockedAt": Date().timeIntervalSince1970 * 1000, "method": "shortcut"]
             state["achievements"] = achievements
             save()
         }
-        emit(cardWeb, "learningComplete", ["cardId": card.id, "session": session])
+        // The card shows the full reward and tip only the first time; repeats get a short confirmation.
+        emit(cardWeb, "learningComplete", ["cardId": card.id, "session": session, "firstTime": firstTime])
     }
 
     private func updateModeKeys() {
