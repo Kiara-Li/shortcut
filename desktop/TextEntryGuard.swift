@@ -60,6 +60,8 @@ final class TextEntryGuard {
     private(set) var lastReason = ""
     /// What the last click was classified as (static control labels only).
     private(set) var lastClick = ""
+    /// The accessibility error behind the last "focus unknown" (an error code, no content).
+    private(set) var lastFocusError = 0
 
     func invalidate() { checkedAt = 0 }
 
@@ -144,12 +146,18 @@ final class TextEntryGuard {
         if cachedPID == pid && now - checkedAt < 0.15 { return cachedProtection }
         cachedPID = pid; checkedAt = now
         let app = AXUIElementCreateApplication(pid)
-        AXUIElementSetMessagingTimeout(app, 0.02)
         var raw: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(app, kAXFocusedUIElementAttribute as CFString, &raw) == .success,
-              let raw = raw, CFGetTypeID(raw) == AXUIElementGetTypeID() else {
+        // Adobe apps are often too busy to answer within a few milliseconds right after a click
+        // or a shortcut. Ask once more with a longer wait before treating focus as unknown.
+        var error = AXError.cannotComplete
+        for timeout: Float in [0.03, 0.12] where error == .cannotComplete {
+            AXUIElementSetMessagingTimeout(app, timeout)
+            error = AXUIElementCopyAttributeValue(app, kAXFocusedUIElementAttribute as CFString, &raw)
+        }
+        guard error == .success, let raw = raw, CFGetTypeID(raw) == AXUIElementGetTypeID() else {
             cachedProtection = true // Unknown context preserves the user's input.
             lastReason = "focus unknown"
+            lastFocusError = Int(error.rawValue)
             return true
         }
         let focused = unsafeBitCast(raw, to: AXUIElement.self)

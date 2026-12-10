@@ -518,7 +518,7 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             let kind: String
             switch decision { case .pass: kind = "pass"; case .swallow: kind = "swallow"; case .toggleDetails: kind = "details"; case .show: kind = "convert/hint" }
             let summary = "keys in target: app=\(target) mode=\(interactionMode.rawValue) paused=\(paused) secure=\(IsSecureEventInputEnabled()) protected=\(protected)"
-                + (protected ? " reason=\(textEntry.lastReason)" : "") + " last=\(kind)"
+                + (protected ? " reason=\(textEntry.lastReason)" + (textEntry.lastReason == "focus unknown" ? " err=\(textEntry.lastFocusError)" : "") : "") + " last=\(kind)"
             if summary != lastDiagnostic { lastDiagnostic = summary; Diagnostics.log(summary) }
         }
         switch decision {
