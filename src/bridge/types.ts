@@ -31,7 +31,7 @@ export interface ShowCardRequest {
   /** Legacy request position; hints now use a consistent right-side location. */
   at: { x: number; y: number } | null
   /** Where the request came from. 'saved' opens don't count as look-ups. */
-  source: 'keyboard' | 'search' | 'saved' | 'remap' | 'sameKey'
+  source: 'keyboard' | 'search' | 'saved' | 'remap' | 'sameKey' | 'original'
   /** For 'sameKey': the card unlocked by its first press (same key in both apps). */
   cardId?: string
   /** Native direct-mode feedback; sending keys does not prove a document edit. */

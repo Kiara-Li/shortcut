@@ -107,6 +107,7 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     private var learningSession = 0
     private var completion = CompletionTracker()
     private var catalog: [LearningCard] = []
+    private var originals = OriginalShortcuts(json: nil)
     private var overlayReady = false
     private var pendingCard: [String: Any]?
     private var hintWidth: CGFloat = 392
@@ -129,6 +130,7 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         state["historyEnabled"] = history.isEnabled
         interactionMode = InteractionMode(rawValue: defaults.string(forKey: "interactionMode") ?? "") ?? .learn
         loadCatalog()
+        originals = OriginalShortcuts(json: Bundle.main.resourceURL.flatMap { try? Data(contentsOf: $0.appendingPathComponent("decks/originals.json")) })
         updateModeKeys()
         // Test scope deliberately resets on launch.
         makeMenu()
@@ -526,6 +528,13 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
                let step = ShortcutStep.from(keyCode: code, flags: event.flags), modeSameKeys.contains(step) {
                 DispatchQueue.main.async { self.unlockSameKey(step) }
             }
+            // Hidden originals: a target-only shortcut pressed in the target app (either mode) is found once.
+            if figmaMode, !paused, inTarget, !protected, AXIsProcessTrusted(), !IsSecureEventInputEnabled(), type == .keyDown,
+               event.getIntegerValueField(.keyboardEventAutorepeat) == 0,
+               let step = ShortcutStep.from(keyCode: code, flags: event.flags),
+               let id = originals.match(step, target: target, excluding: modeSourceKeys) {
+                DispatchQueue.main.async { self.unlockOriginal(id, step: step) }
+            }
             if inTarget, let active = active, type == .keyDown, !protected || code == 53 || code == 36 {
                 textEntry.observeKey(code: code, flags: event.flags, pid: active.processIdentifier, targetIsDesignApp: true)
             }
@@ -665,6 +674,19 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         save()
         let pressed: [String: Any] = ["cmd": step.cmd, "shift": step.shift, "alt": step.alt, "ctrl": step.ctrl, "key": step.key]
         showCard(["pressed": pressed, "at": NSNull(), "source": "sameKey", "cardId": card.id], arm: false)
+    }
+
+    /// First press of a hidden original in the target app: store it and show the found card once.
+    private func unlockOriginal(_ id: String, step: ShortcutStep) {
+        guard figmaMode, !paused, let pair = state["pair"] as? [String: String] else { return }
+        var achievements = state["achievements"] as? [String: Any] ?? [:]
+        guard achievements[id] == nil else { return }
+        achievements[id] = ["cardId": id, "from": pair["from"] ?? "figma", "to": target,
+            "unlockedAt": Date().timeIntervalSince1970 * 1000, "method": "original"]
+        state["achievements"] = achievements
+        save()
+        let pressed: [String: Any] = ["cmd": step.cmd, "shift": step.shift, "alt": step.alt, "ctrl": step.ctrl, "key": step.key]
+        showCard(["pressed": pressed, "at": NSNull(), "source": "original", "cardId": id], arm: false)
     }
 
     private func screenForHint() -> NSScreen {

@@ -1,4 +1,4 @@
-import originalsDraft from '@/data/originals-draft.json'
+import originalsData from '@/data/originals.json'
 import type { AppId, Card, Deck } from './deck'
 
 /** Browsing groups only: they never gate each other or change level progress. */
@@ -21,7 +21,13 @@ export function groupOf(card: Card): GroupId {
 }
 
 export function originalsFor(app: AppId): Original[] {
-  return (originalsDraft.apps as Partial<Record<AppId, Original[]>>)[app] ?? []
+  return (originalsData.apps as Partial<Record<AppId, Original[]>>)[app] ?? []
+}
+
+/** A found original shown with the regular card template: same key front and back, riddle as its note. */
+export function originalCard(original: Original): Card {
+  return { id: original.id, action: original.action, fromKeys: '', toKeys: original.keys, type: 'same-key',
+    summary: original.riddle, tip: original.riddle, but: null, noMatchAlternative: null, verified: false }
 }
 
 /** Four even count milestones across one app's collection, e.g. 14 / 28 / 42 / 55. */

@@ -1,12 +1,13 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { useAchievements } from '@/bridge'
+import { AchievementCard } from '@/components/AchievementCard'
 import { AppIcon } from '@/components/AppIcon'
 import { CollectionSearch } from '@/components/CollectionSearch'
 import { CollapsibleSection, CollectionSection } from '@/components/CollectionSection'
 import { LevelTrack } from '@/components/LevelTrack'
 import { OriginalCard } from '@/components/OriginalCard'
 import { ScreenHeading, WindowFrame } from '@/components/WindowFrame'
-import { collectionCards, GROUPS, groupOf, matchesQuery, originalsFor } from '@/lib/collection'
+import { collectionCards, GROUPS, groupOf, matchesQuery, originalCard, originalsFor } from '@/lib/collection'
 import { APPS, DECKS, type AppId, type Deck } from '@/lib/deck'
 
 const ORDER: AppId[] = ['illustrator', 'photoshop']
@@ -81,8 +82,10 @@ export function Achievements({ deck }: { deck: Deck }) {
           cards={cards} entries={summary.unlocked} forceOpen={!!query} />
       })}
       {!query && originals.length > 0 && <CollapsibleSection id={`${current.to}-originals`} title={`${APPS[current.to].name} originals`}
-        done={0} total={originals.length} className="collection-originals">
-        <ul className="achievement-grid">{originals.map((item) => <li key={item.id}><OriginalCard original={item} /></li>)}</ul>
+        done={originals.filter((item) => summary.unlocked.has(item.id)).length} total={originals.length} className="collection-originals">
+        <ul className="achievement-grid">{originals.map((item) => <li key={item.id}>{summary.unlocked.has(item.id)
+          ? <AchievementCard card={originalCard(item)} entry={summary.unlocked.get(item.id)} onlyIn={APPS[current.to].name} />
+          : <OriginalCard original={item} />}</li>)}</ul>
       </CollapsibleSection>}
     </div>
   </WindowFrame>

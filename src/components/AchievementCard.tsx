@@ -4,11 +4,11 @@ import type { Card } from '@/lib/deck'
 import { AchievementBadge } from './AchievementBadge'
 import { KeySequence } from './KeyCombo'
 
-/** Reusable front/back template. Review content is intentionally placeholder copy.
+/** Reusable front/back template. The back shows the card's one-sentence tip.
  * Locked cards show only their front: the back is the reward for unlocking, so they are not buttons and never flip. */
-export function AchievementCard({ card, entry }: { card: Card; entry?: AchievementEntry }) {
+export function AchievementCard({ card, entry, onlyIn }: { card: Card; entry?: AchievementEntry; /** Found originals: the app the shortcut belongs to. */ onlyIn?: string }) {
   if (!entry) return <LockedCard card={card} />
-  return <UnlockedCard card={card} />
+  return <UnlockedCard card={card} onlyIn={onlyIn} />
 }
 
 function CardFront({ card, unlocked }: { card: Card; unlocked: boolean }) {
@@ -27,7 +27,7 @@ function LockedCard({ card }: { card: Card }) {
   </article>
 }
 
-function UnlockedCard({ card }: { card: Card }) {
+function UnlockedCard({ card, onlyIn }: { card: Card; onlyIn?: string }) {
   const [view, setView] = useState<'front' | 'preview' | 'pinned' | 'dismissed'>('front')
   const flipped = view === 'preview' || view === 'pinned'
   const hoverTimer = useRef<number | undefined>(undefined)
@@ -54,7 +54,9 @@ function UnlockedCard({ card }: { card: Card }) {
         <span className="achievement-card-front" aria-hidden={flipped}><CardFront card={card} unlocked /></span>
         <span className="achievement-card-back" aria-hidden={!flipped}>
           <span id={noteId} className="achievement-teaching-copy">{card.tip ?? card.summary}</span>
-          <span className="achievement-from"><span>{card.fromKeys.split(/[+,]/).length >= 3 ? 'Figma' : 'In Figma'}</span><KeySequence keys={card.fromKeys} /></span>
+          {onlyIn
+            ? <span className="achievement-from is-original"><span>Only in {onlyIn}</span></span>
+            : <span className="achievement-from"><span>{card.fromKeys.split(/[+,]/).length >= 3 ? 'Figma' : 'In Figma'}</span><KeySequence keys={card.fromKeys} /></span>}
         </span>
       </span>
     </button>

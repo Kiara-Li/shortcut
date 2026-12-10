@@ -62,6 +62,29 @@ struct ShortcutStep: Hashable {
     }
 }
 
+/// Hidden "originals": target-only shortcuts (originals.json), unlocked by pressing them in the target app.
+struct OriginalShortcuts {
+    private var byApp: [String: [(id: String, step: ShortcutStep)]] = [:]
+
+    init(json data: Data?) {
+        guard let data, let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let apps = root["apps"] as? [String: [[String: Any]]] else { return }
+        for (app, entries) in apps {
+            byApp[app] = entries.compactMap { entry in
+                guard let id = entry["id"] as? String, let keys = entry["keys"] as? String,
+                      let steps = ShortcutStep.sequence(keys), steps.count == 1 else { return nil }
+                return (id, steps[0])
+            }
+        }
+    }
+
+    /// The original for this press in this app. Keys Crosskey handles as Figma shortcuts never count.
+    func match(_ step: ShortcutStep, target: String, excluding handled: Set<ShortcutStep>) -> String? {
+        guard !handled.contains(step) else { return nil }
+        return byApp[target]?.first { $0.step == step }?.id
+    }
+}
+
 /// Tracks an explicitly opened hint, never arbitrary typed text or document content.
 struct CompletionTracker {
     private var candidate: LearningCard?

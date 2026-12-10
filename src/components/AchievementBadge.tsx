@@ -1,4 +1,4 @@
-import { AlignCenter, AlignJustify, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, Circle, ClipboardPaste, Copy, EyeOff, Frame, Group, Hand, ImagePlus, Layers, LockKeyhole, Maximize2, Minus, MousePointer2, PanelLeftClose, PenLine, PenTool, Pipette, RectangleHorizontal, Redo2, Ruler, ScanLine, Scissors, SendToBack, BringToFront, Slice, SquareDashed, Trash2, Type, Undo2, Ungroup, Upload, ZoomIn, ZoomOut } from 'lucide-react'
+import { AlignCenter, AlignJustify, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Brush, Check, Combine, Crop, Eraser, Shapes, Spline, SquareDashedMousePointer, Stamp, Circle, ClipboardPaste, Copy, EyeOff, Frame, Group, Hand, ImagePlus, Layers, LockKeyhole, Maximize2, Minus, MousePointer2, PanelLeftClose, PenLine, PenTool, Pipette, RectangleHorizontal, Redo2, Ruler, ScanLine, Scissors, SendToBack, BringToFront, Slice, SquareDashed, Trash2, Type, Undo2, Ungroup, Upload, ZoomIn, ZoomOut } from 'lucide-react'
 import type { Card } from '@/lib/deck'
 
 const ICONS: Record<string, typeof Copy> = {
@@ -19,6 +19,9 @@ const ACTION_ICONS: Record<string, typeof Copy> = {
   'nudge-up': ArrowUp, 'big-nudge-up': ArrowUp, 'nudge-down': ArrowDown, 'big-nudge-down': ArrowDown,
   'text-align-left': AlignLeft, 'text-align-center': AlignCenter, 'text-align-right': AlignRight, 'text-align-justify': AlignJustify,
   'font-size-increase': Type, 'font-size-decrease': Type, 'swap-fill-stroke': Circle, join: PenTool,
+  'ai-original-shape-builder': Shapes, 'ai-original-width': Spline, 'ai-original-clipping-mask': Crop,
+  'ai-original-compound-path': Combine, 'ps-original-brush': Brush, 'ps-original-quick-mask': SquareDashedMousePointer,
+  'ps-original-clone': Stamp, 'ps-original-eraser': Eraser,
 }
 
 export function AchievementBadge({ card, unlocked, showStatus = true }: { card: Card; unlocked: boolean; showStatus?: boolean }) {

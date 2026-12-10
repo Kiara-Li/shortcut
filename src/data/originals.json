@@ -1,0 +1,57 @@
+{
+ "note": "Hidden Originals: target-only shortcuts with no Figma source key. Unlocked the first time one is pressed in the target app while Crosskey is on. Keys checked against Adobe's default shortcut pages (2026-12-10); none collides with a Figma key Crosskey intercepts.",
+ "apps": {
+  "illustrator": [
+   {
+    "id": "ai-original-shape-builder",
+    "action": "Shape Builder",
+    "keys": "Shift+M",
+    "riddle": "Merge shapes by dragging across them."
+   },
+   {
+    "id": "ai-original-width",
+    "action": "Width tool",
+    "keys": "Shift+W",
+    "riddle": "Make a stroke swell and taper."
+   },
+   {
+    "id": "ai-original-clipping-mask",
+    "action": "Make clipping mask",
+    "keys": "Cmd+7",
+    "riddle": "Hide everything outside a shape."
+   },
+   {
+    "id": "ai-original-compound-path",
+    "action": "Make compound path",
+    "keys": "Cmd+8",
+    "riddle": "Join shapes into one, with holes where they overlap."
+   }
+  ],
+  "photoshop": [
+   {
+    "id": "ps-original-brush",
+    "action": "Brush",
+    "keys": "B",
+    "riddle": "Paint straight onto pixels."
+   },
+   {
+    "id": "ps-original-quick-mask",
+    "action": "Quick Mask",
+    "keys": "Q",
+    "riddle": "Paint a selection instead of drawing it."
+   },
+   {
+    "id": "ps-original-clone",
+    "action": "Clone Stamp",
+    "keys": "S",
+    "riddle": "Copy pixels from one spot to another."
+   },
+   {
+    "id": "ps-original-eraser",
+    "action": "Eraser",
+    "keys": "E",
+    "riddle": "Remove pixels, not layers."
+   }
+  ]
+ }
+}

@@ -49,7 +49,7 @@ Crosskey 是 macOS 快捷键迁移辅助工具。用户熟悉来源软件的快�
 **Collection 原生接入**
 1. ~~Learning 初见解锁（含同键卡片）~~：已实现（`ba9b733`）。第一次：奖章落下 + 光芒 + 说明展开；再次完成：奖章静止、无说明、1.5 秒收起；同键（V → V）在 Learning 中第一次按下时解锁并只出现一次完成卡，之后不再提示。待实机验证。
 2. ~~解锁/升级彩带~~：用户决定不做（2026-12-10）。`CelebrationLayer.tsx` 与原生庆祝面板仍在但不会触发。
-3. originals 隐藏组：核实 Illustrator/Photoshop 独有快捷键数据，并实现“在目标软件里直接按下”的解锁路径（现为 `originals-draft.json` 草稿）。
+3. ~~originals 隐藏组~~：已实现（2026-12-10）。数据在 `src/data/originals.json`，按 Adobe 默认快捷键页核对；Make blend（⌘⌥B 与 Figma Detach instance 冲突）换成 Make compound path（⌘8）。Crosskey 开启、目标软件在前、非文字输入时，第一次按下即解锁（Learning 与 Remapping 都算），出现一次“Only in …”完成卡。待实机验证。
 4. 待用户决定：Remapping 中第一次遇到是否也解锁。
 
 **一开始提出、尚未处理**
