@@ -3,6 +3,7 @@
 @import "./styles/app.css";
 @import "./styles/daylight.css";
 @import "./styles/controls.css";
+@import "./styles/collection.css";
 
 /* Expose tokens as Tailwind utilities (bg-window, text-card-ink, rounded-card, …)
    and map shadcn's semantic names onto them. */

@@ -33,11 +33,10 @@ export function AchievementCard({ card, entry }: { card: Card; entry?: Achieveme
           <AchievementBadge card={card} unlocked={!!entry} showStatus={false} />
           <span className="achievement-title">{title}</span>
           {card.toKeys && <span className="achievement-keys"><KeySequence keys={card.toKeys} /></span>}
-          {entry && <span className="achievement-date"><time dateTime={new Date(entry.unlockedAt).toISOString()}>{new Date(entry.unlockedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</time>{entry.method === 'self-reported' && <span aria-label="Marked as tried" title="Marked as tried">*</span>}</span>}
         </span>
         <span className="achievement-card-back" aria-hidden={!flipped}>
-          <span className="achievement-title">{title}</span>
-          <span id={noteId} className="achievement-teaching-copy">Concept explanation goes here.<br /><br />A short example will follow.</span>
+          <span id={noteId} className="achievement-teaching-copy">One short sentence about this shortcut goes here.</span>
+          <span className="achievement-from"><span>{card.fromKeys.split(/[+,]/).length >= 3 ? 'Figma' : 'In Figma'}</span><KeySequence keys={card.fromKeys} /></span>
         </span>
       </span>
     </button>

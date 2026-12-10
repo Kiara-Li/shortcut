@@ -1,0 +1,139 @@
+/* Collection: app cards act as tabs above one page per app.
+   Spacing stays on the 4px scale; type uses the shared size tokens only.
+   Surfaces follow one chunky language: 2px edges with a 4px base. */
+.collection-panel {
+  --chunk-line: #e6e4ee;
+  --chunk-base: #d8d5e3;
+  --chunk-lilac: #ddcdf3;
+  --chunk-lilac-base: #c3a8e8;
+  --chunk-wash: #f3edfc;
+}
+.collection-apps {
+  display: flex;
+  gap: var(--space-3);
+  margin-inline: calc(var(--space-1) * -1);
+  padding: var(--space-1) var(--space-1) var(--space-5);
+  overflow-x: auto;
+  scroll-snap-type: inline proximity;
+  scrollbar-width: none;
+}
+.collection-app {
+  flex: 1 0 168px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid #e6e4ee;
+  border-block-end-width: 4px;
+  border-block-end-color: #d8d5e3;
+  border-radius: var(--radius-card);
+  background: var(--color-window);
+  color: var(--color-window-ink);
+  text-align: start;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+.collection-app:hover { background: var(--color-tile); }
+.collection-app[aria-selected='true'] { border-color: #ddcdf3; border-block-end-color: #c3a8e8; background: #f3edfc; }
+.collection-app-text { display: grid; gap: 2px; min-inline-size: 0; }
+.collection-app-name { font-size: var(--text-body); font-weight: 600; line-height: 1.3; }
+.collection-app-count { font-size: var(--text-small); font-variant-numeric: tabular-nums; color: var(--color-window-title); }
+.collection-app[aria-selected='true'] .collection-app-count { color: #7a4fb5; font-weight: 600; }
+
+/* Level hero: the current tower large with its count badge; the levels either side peek in from the edges. */
+.level-hero { display: grid; justify-items: center; text-align: center; }
+.level-stage { position: relative; display: flex; justify-content: center; align-items: flex-end; inline-size: 100%; block-size: 200px; overflow: clip; }
+.level-main { position: relative; display: grid; justify-items: center; }
+.level-art { display: block; inline-size: 184px; block-size: auto; }
+.level-confetti { position: absolute; inset: -12px -24px auto; inline-size: calc(100% + 48px); block-size: auto; pointer-events: none; }
+.level-badge { position: relative; margin-block-start: calc(var(--space-3) * -1); padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: #2b2440; color: #fff; font-size: var(--text-small); font-weight: 600; font-variant-numeric: tabular-nums; }
+.level-peek { position: absolute; inset-block-end: var(--space-5); inline-size: 120px; block-size: auto; }
+.level-peek.is-before { inset-inline-start: -48px; }
+.level-peek.is-after { inset-inline-end: -48px; }
+.level-hero h2 { margin-block-start: var(--space-3); font-size: var(--text-body); font-weight: 600; color: #7a4fb5; }
+
+.collection-results { margin-block-start: var(--space-3); font-size: var(--text-small); color: var(--color-window-ink-muted); }
+.collection-section, .collection-originals { margin-block-start: var(--space-6); }
+.shortcuts-bar + .collection-section, .collection-results + .collection-section { margin-block-start: var(--space-4); }
+.collection-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-block-end: var(--space-4); }
+.collection-section-head h3 { font-size: var(--text-body); font-weight: 600; }
+.collection-toggle { display: inline-flex; align-items: center; gap: var(--space-2); margin-inline-start: calc(var(--space-2) * -1); padding: var(--space-1) var(--space-2); border-radius: var(--radius-control, 8px); font: inherit; color: inherit; cursor: pointer; }
+.collection-toggle:hover { background: var(--color-tile); }
+.collection-toggle > svg { flex-shrink: 0; color: var(--color-window-title); }
+.collection-toggle[aria-expanded='false'] > svg { rotate: -90deg; }
+@media (prefers-reduced-motion: no-preference) { .collection-toggle > svg { transition: rotate 200ms; } }
+.collection-section-head > span { font-size: var(--text-small); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-window-title); }
+
+/* Cards: white chunky tiles; the medal becomes a plain coin without ribbons. */
+.collection-panel .achievement-card { min-block-size: 0; border: 2px solid var(--chunk-line); border-block-end-width: 4px; border-block-end-color: var(--chunk-base); border-radius: var(--radius-card); background: var(--color-window); }
+.collection-panel .achievement-card:hover { border-color: var(--chunk-lilac); border-block-end-color: var(--chunk-lilac-base); background: var(--color-window); }
+.collection-panel .achievement-card.is-unlocked { border-color: var(--chunk-lilac); border-block-end-color: var(--chunk-lilac-base); background: var(--color-window); }
+.collection-panel .achievement-card-front { gap: var(--space-3); padding-block: var(--space-5) var(--space-4); }
+/* Medal A (chosen 2026-12-10): fully flat lilac coin, two short ribbons with a fold where they leave it. */
+.collection-panel .achievement-medal { inline-size: 96px; block-size: 100px; }
+.collection-panel .medal-ribbons { inset-block-start: 56px; inset-inline: 24px; gap: 4px; }
+.collection-panel .medal-ribbons i { inline-size: 22px; block-size: 42px; rotate: 20deg; transform-origin: 50% 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 83%, 0 100%);
+  background: linear-gradient(#c9c6d3 0 26px, #e2e0e8 26px); }
+.collection-panel .medal-ribbons i:last-child { rotate: -20deg; }
+.collection-panel .medal-rim { inset: 0 10px auto; block-size: 76px; padding: 6px; border: 0; background: #ebe9f1; box-shadow: none; }
+.collection-panel .medal-face { border: 0; background: #f6f5f9; color: #a9a6b8; }
+.collection-panel .achievement-medal.is-unlocked .medal-ribbons i { background: linear-gradient(#9a68dd 0 26px, #b787f2 26px); }
+.collection-panel .achievement-medal.is-unlocked .medal-rim { background: #ddcdf3; }
+.collection-panel .achievement-medal.is-unlocked .medal-face { background: #f3edfc; color: #6500ff; }
+.collection-panel .achievement-title { font-weight: 600; }
+.collection-panel .achievement-card:not(.is-unlocked) .achievement-title { color: var(--color-window-ink-muted); }
+
+/* Back: one sentence on a lilac wash, centred under a small coin. */
+.collection-panel .achievement-card-back { align-items: center; justify-content: center; gap: var(--space-4); padding: var(--space-5) var(--space-4) var(--space-4); border-radius: calc(var(--radius-card) - 2px); background: var(--chunk-wash); text-align: center; }
+.collection-panel .achievement-card:not(.is-unlocked) .achievement-card-back { background: var(--color-tile); }
+.collection-panel .achievement-from { display: inline-flex; align-items: center; gap: var(--space-2); margin-block-start: auto; padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--color-window); font-size: var(--text-small); font-weight: 600; color: #7a4fb5; white-space: nowrap; }
+.collection-panel .achievement-teaching-copy { margin-block-start: auto; max-inline-size: 22ch; font-size: var(--text-body); line-height: 1.45; color: var(--color-window-ink); text-wrap: balance; }
+
+/* Hidden originals: riddles until found. */
+.original-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  block-size: 100%;
+  padding: var(--space-5) var(--space-3) var(--space-4);
+  border: 2px dashed var(--chunk-lilac-base);
+  border-radius: var(--radius-card);
+  background: var(--chunk-wash);
+  text-align: center;
+}
+.original-medal { display: grid; place-items: center; inline-size: 88px; block-size: 88px; border-radius: var(--radius-pill); background: var(--color-window); box-shadow: inset 0 -4px 0 var(--chunk-lilac); }
+.original-medal > span { font-size: var(--text-page-heading); font-weight: 600; color: var(--color-brand-tint); }
+.original-riddle { font-size: var(--text-body); font-weight: 600; line-height: 1.35; color: var(--color-window-ink); }
+
+/* Shortcuts row: the heading for every group below, with search tucked in at the end. */
+.shortcuts-bar { display: flex; align-items: center; gap: var(--space-4); min-block-size: 44px; margin-block-start: var(--space-8); }
+.shortcuts-bar h2 { font-size: var(--text-heading); font-weight: 600; letter-spacing: -0.02em; }
+.shortcuts-search-toggle { display: grid; place-items: center; margin-inline-start: auto; inline-size: 40px; block-size: 40px; border-radius: var(--radius-pill); background: var(--chunk-wash); color: #6500ff; cursor: pointer; }
+.shortcuts-search-toggle:hover { background: var(--chunk-lilac); }
+.shortcuts-search { flex: 1; display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; min-block-size: 44px; padding-inline: var(--space-3) var(--space-1); border: 2px solid var(--chunk-lilac); border-radius: var(--radius-pill); background: var(--color-window); color: var(--color-window-ink); }
+.shortcuts-search:focus-within { border-color: #b787f2; }
+.shortcuts-search > svg { flex-shrink: 0; color: #7a4fb5; }
+.shortcuts-search input { flex: 1; min-inline-size: 0; min-block-size: 36px; border: 0; background: transparent; font: inherit; font-size: var(--text-body); color: inherit; outline: none; }
+.shortcuts-search input::placeholder { color: var(--color-window-title); }
+.shortcuts-search input::-webkit-search-cancel-button { display: none; }
+.shortcuts-search-close { display: grid; place-items: center; flex-shrink: 0; inline-size: 32px; block-size: 32px; border-radius: var(--radius-pill); color: var(--color-window-title); cursor: pointer; }
+.shortcuts-search-close:hover { background: var(--color-tile); }
+
+/* The chosen page slides in from the side of the app that was picked. */
+@keyframes collection-from-right { from { opacity: 0; translate: 48px 0; } }
+@keyframes collection-from-left { from { opacity: 0; translate: -48px 0; } }
+@keyframes collection-search-open { from { opacity: 0; scale: .9; } }
+@media (prefers-reduced-motion: no-preference) {
+  .collection-panel[data-direction='forward'] { animation: collection-from-right 280ms cubic-bezier(.2, .8, .3, 1); }
+  .collection-panel[data-direction='backward'] { animation: collection-from-left 280ms cubic-bezier(.2, .8, .3, 1); }
+  .collection-app, .collection-panel .achievement-card { transition: background-color 150ms, border-color 150ms, transform 120ms ease-out; }
+  .collection-app:active, .collection-panel .achievement-card:active { transform: translateY(2px); }
+  .shortcuts-search { animation: collection-search-open 160ms ease-out; transform-origin: right center; }
+}
+@media (max-width: 540px) {
+}
+@media (forced-colors: active) {
+  .collection-app[aria-selected='true'] { outline: 2px solid Highlight; outline-offset: -4px; }
+  .level-badge { border: 1px solid CanvasText; }
+}

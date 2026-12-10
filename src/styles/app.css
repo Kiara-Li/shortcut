@@ -178,12 +178,6 @@ html {
 .shortcut-picker form .mode-notice { grid-column: 1 / -1; margin: 0; }
 
 /* Achievements: the medal, lock and collection layout carry the state. */
-.achievement-overview { display: flex; align-items: center; gap: var(--space-6); margin-block-end: var(--space-10); padding: var(--space-6); border: 1px solid var(--color-field-border); border-radius: var(--radius-card); background: var(--color-tile); }
-.unlock-ring { display: grid; place-items: center; flex-shrink: 0; inline-size: 104px; block-size: 104px; border-radius: var(--radius-pill); background: conic-gradient(var(--color-brand-tint) var(--progress), var(--color-track) 0); padding: 5px; }
-.unlock-ring > span { display: flex; align-items: baseline; justify-content: center; inline-size: 100%; block-size: 100%; padding-block-start: 25px; border-radius: inherit; background: var(--color-tile); font-size: var(--text-page-heading); font-weight: 600; letter-spacing: -0.04em; }
-.unlock-ring > span > span { margin-inline-start: 2px; font-size: var(--text-body); font-weight: 400; letter-spacing: 0; color: var(--color-window-title); }
-.unlock-heading { font-size: var(--text-heading); letter-spacing: -0.025em; font-weight: 400; }
-.achievement-app { display: flex; align-items: center; gap: var(--space-2); margin-block-start: var(--space-3); color: var(--color-window-ink-muted); font-size: var(--text-small); }
 .achievement-section + .achievement-section { margin-block-start: var(--space-8); }
 .achievement-section > h2 { display: flex; align-items: center; gap: var(--space-3); margin-block-end: var(--space-4); font-size: var(--text-body); font-weight: 400; }
 .achievement-section > h2 > span { color: var(--color-window-title); font-size: var(--text-small); font-weight: 400; }
@@ -193,7 +187,6 @@ html {
 .achievement-card.is-unlocked { border-color: var(--color-mode-edge); background: linear-gradient(155deg, var(--color-mode-selected), var(--color-tile)); }
 .achievement-title { max-inline-size: 16ch; font-size: var(--text-body); font-weight: 400; line-height: 1.35; }
 .achievement-keys { margin-block-start: auto; font-size: var(--text-small); }
-.achievement-date { display: flex; gap: var(--space-1); font-size: var(--text-tiny); color: var(--color-window-title); }
 .achievement-medal { position: relative; display: block; flex-shrink: 0; inline-size: 108px; block-size: 108px; }
 .medal-ribbons { position: absolute; inset-block-start: 54px; inset-inline: 24px; display: flex; gap: 8px; }
 .medal-ribbons i { inline-size: 26px; block-size: 49px; background: var(--color-keycap-dark); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); rotate: 13deg; }
@@ -248,8 +241,7 @@ html {
   .art-cursor { inset-block-end: 2px; }
   .mode-footer { margin-block-start: var(--space-5); padding-block-start: var(--space-4); }
   .achievement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
-  .achievement-overview { padding: var(--space-5); }
-  .achievement-card { min-block-size: 224px; padding-inline: var(--space-2); }
+    .achievement-card { min-block-size: 224px; padding-inline: var(--space-2); }
   .history-action { gap: var(--space-3); padding: var(--space-4); }
   .hint-layer:not(.hint-layer-native) { inset-inline: var(--space-4); inset-block-start: auto; inset-block-end: calc(var(--size-tabbar) + env(safe-area-inset-bottom, 0px) + var(--space-3)); inline-size: auto; max-inline-size: none; max-block-size: calc(100dvh - var(--size-tabbar) - 48px - env(safe-area-inset-bottom, 0px)); }
 }

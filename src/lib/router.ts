@@ -20,7 +20,7 @@ export function useRoute(): Route {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
     document.querySelector<HTMLElement>('.screen-heading h1')?.focus({ preventScroll: true })
-    document.title = `${route === 'history' ? 'Recent history' : route === 'achievements' ? 'Achievements' : 'Settings'} · Crosskey`
+    document.title = `${route === 'history' ? 'Recent history' : route === 'achievements' ? 'Collection' : 'Settings'} · Crosskey`
   }, [route])
   return route
 }

@@ -3,7 +3,7 @@ import type { Route } from '@/lib/router'
 
 const TABS = [
   { route: 'history', label: 'History', Icon: History },
-  { route: 'achievements', label: 'Achievements', Icon: Trophy },
+  { route: 'achievements', label: 'Collection', Icon: Trophy },
   { route: 'settings', label: 'Settings', Icon: SlidersHorizontal },
 ] as const
 

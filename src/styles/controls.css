@@ -66,7 +66,6 @@
 }
 
 /* Collection browsing uses the same dropdown and the original card grid. */
-.achievements-app-picker { margin-block-end: var(--space-6); }
 .achievement-flip { block-size: 100%; min-inline-size: 0; }
 .achievement-flip .achievement-card { display: grid; align-items: stretch; padding: 0; gap: 0; text-align: start; }
 .achievement-flip-inner { display: grid; min-inline-size: 0; inline-size: 100%; }

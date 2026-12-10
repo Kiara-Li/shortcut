@@ -33,7 +33,7 @@ html:not([data-overlay='true']) body { background: #fff; color: #303442; }
 .app-page label:has(input:focus-visible), .tab-bar a:focus-visible,
 .confirm-dialog :is(button, input):focus-visible { outline-color: var(--color-brand); }
 .app-page .settings-panel, .app-page .history-list,
-.app-page .history-empty, .app-page .achievement-overview { box-shadow: 0 2px 6px rgb(41 35 77 / .025); }
+.app-page .history-empty { box-shadow: 0 2px 6px rgb(41 35 77 / .025); }
 .app-page .mode-choice { background: #fff; border-color: #9590a7; }
 .app-page .mode-choice:has(input:checked) { border-color: #ab88d7; background: var(--color-mode-selected); box-shadow: 0 3px 0 #ddd0ed; }
 .app-page .mode-footer { border-color: var(--color-field-border); }
