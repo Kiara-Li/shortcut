@@ -6,7 +6,12 @@ private func makeModeGlassSurface() -> (content: NSView, surface: NSView) {
     let content = NSView(frame: frame)
     content.autoresizingMask = [.width, .height]
     content.wantsLayer = true
-    content.layer?.backgroundColor = NSColor(white: 0.96, alpha: 0.10).cgColor
+    // A mostly white tint keeps dark windows behind the panel from showing through as a dark band.
+    // It is clipped to the same 16pt corners: an unclipped tint made the window shadow square.
+    content.layer?.backgroundColor = NSColor(white: 0.98, alpha: 0.72).cgColor
+    content.layer?.cornerRadius = 16
+    content.layer?.cornerCurve = .continuous
+    content.layer?.masksToBounds = true
     // Public macOS 26 API, looked up at runtime for the older build SDK.
     // Regular glass balances translucency and legibility; clear is too thin.
     if #available(macOS 26.0, *), let glassClass = NSClassFromString("NSGlassEffectView") as? NSView.Type {
@@ -293,6 +298,7 @@ final class ModePanel {
         frame.origin.y += frame.height - size.height
         frame.size.height = size.height
         panel.setFrame(frame, display: true)
+        panel.invalidateShadow()
     }
     func show(relativeTo rect: NSRect, of view: NSView, preferredEdge: NSRectEdge) {
         guard let owner = view.window, let controller = contentViewController else { return }
@@ -303,6 +309,8 @@ final class ModePanel {
         let frame = HintPlacement.menuFrame(anchor: anchor, in: bounds, size: size)
         panel.setFrame(frame, display: true)
         panel.makeKeyAndOrderFront(nil)
+        // Recompute the shadow from the rounded content once it has drawn.
+        DispatchQueue.main.async { [weak self] in self?.panel.invalidateShadow() }
         // A native picker extends beyond the panel; let it finish selection before dismissing.
         menuObservers = [
             NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main) { [weak self] _ in self?.trackingMenu = true },

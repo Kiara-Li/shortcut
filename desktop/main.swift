@@ -173,10 +173,13 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         refresh()
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.refresh() }
         activationObserver = NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] _ in
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] note in
                 self?.cancelRemaps()
                 self?.textEntry.invalidate()
+                let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+                self?.followFrontApp(app?.bundleIdentifier)
             }
+        followFrontApp(NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
     }
 
     private func makeMenu() {
@@ -346,6 +349,18 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             showCard(request)
         default: break
         }
+    }
+
+    /// "App you're using" follows the front app: switching to Illustrator or Photoshop selects it.
+    /// Unlike setPair, this keeps the on/off switch and mode as they are; other apps change nothing.
+    private func followFrontApp(_ bundleID: String?) {
+        guard let next = ShortcutPolicy.supportedTarget(for: bundleID), next != target,
+              var pair = state["pair"] as? [String: String] else { return }
+        // Pending work and the open Learning card belong to the previous app.
+        cancelRemaps(); hideCard(); completion.clear(); followThrough.clear()
+        pair["to"] = next
+        state["pair"] = pair; updateModeKeys(); save(); refresh()
+        Diagnostics.log("target follows front app: \(next)")
     }
 
     /// Both menu selection and the settings form use the existing pair transition.

@@ -35,6 +35,10 @@ struct ShortcutPolicy {
         111: "F12", 113: "F15", 115: "HOME", 116: "PAGEUP", 117: "FORWARDDELETE", 118: "F4",
         119: "END", 120: "F2", 121: "PAGEDOWN", 122: "F1", 123: "LEFT", 124: "RIGHT", 125: "DOWN", 126: "UP",
     ]
+    /// The supported target app a bundle belongs to, or nil for every other app (Figma, Finder, …).
+    static func supportedTarget(for bundleID: String?) -> String? {
+        ["illustrator", "photoshop"].first { isTarget(bundleID, target: $0) }
+    }
     static func isTarget(_ bundleID: String?, target: String) -> Bool {
         let id = bundleID?.lowercased() ?? ""
         guard target == "photoshop" || target == "illustrator" else { return false }
