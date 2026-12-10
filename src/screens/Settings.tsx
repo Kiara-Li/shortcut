@@ -1,4 +1,4 @@
-import { RotateCcw } from 'lucide-react'
+import { Presentation, RotateCcw } from 'lucide-react'
 import { bridge, usePair } from '@/bridge'
 import { isDesktop, useDesktopStatus } from '@/bridge/desktop'
 import { resetPreviewPreferences } from '@/bridge/preview'
@@ -32,6 +32,14 @@ export function Settings({ deck }: { deck: Deck }) {
       </section>
       <div className="settings-utilities">
         {status && <ModeHotKeyPicker key={status.modeHotKey} status={status} />}
+        <div className="settings-reset-row">
+          <span><Presentation size={20} aria-hidden="true" />Demo progress</span>
+          <span className="settings-row-actions">
+            <ConfirmAction label="Save" question="Save current progress for demos?" confirmLabel="Save" onConfirm={() => bridge.saveDemo()} />
+            <ConfirmAction label="Restore" question="Go back to the saved demo progress?" confirmLabel="Restore"
+              disabled={!bridge.hasDemo()} onConfirm={() => bridge.restoreDemo()} />
+          </span>
+        </div>
         <div className="settings-reset-row">
           <span><RotateCcw size={20} aria-hidden="true" />Reset data</span>
           <ConfirmAction label="Reset" question="Reset all data?" confirmLabel="Reset" onConfirm={() => {

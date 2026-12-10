@@ -322,6 +322,22 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             historyEpoch += 1; history.clear(); history.setEnabled(true)
             state = ["pair": ["from": "figma", "to": "photoshop"], "saved": [String: Any](), "achievements": [String: Any](), "history": history.json, "historyEnabled": true]; save()
             updateModeKeys(); refresh()
+        case "saveDemo":
+            // The demo starting point: collection and history only, kept on this Mac.
+            let demo: [String: Any] = ["achievements": state["achievements"] ?? [String: Any](), "history": history.json,
+                                       "historyEnabled": state["historyEnabled"] as? Bool ?? true]
+            defaults.set(try? JSONSerialization.data(withJSONObject: demo), forKey: "demoSnapshot")
+            refresh()
+        case "restoreDemo":
+            guard let data = defaults.data(forKey: "demoSnapshot"),
+                  let demo = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
+            // Settings (on/off, mode, apps) stay as they are; only progress goes back.
+            cancelRemaps(); hideCard(); completion.clear(); followThrough.clear()
+            historyEpoch += 1
+            history = RemapHistory(raw: demo["history"], enabled: demo["historyEnabled"] as? Bool ?? true)
+            state["achievements"] = demo["achievements"] as? [String: Any] ?? [:]
+            state["history"] = history.json; state["historyEnabled"] = history.isEnabled
+            save(); refresh()
         case "requestPermission":
             let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
             _ = AXIsProcessTrustedWithOptions(options)
@@ -389,6 +405,7 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
                 "keyboardMode": figmaMode ? "figma" : "native", "modeActive": figmaMode && listening && targetActive && !protected && !IsSecureEventInputEnabled(),
                 "inputProtected": protected,
                 "modeHotKey": modeHotKey.current?.rawValue ?? requestedHotKey.rawValue,
+                "demoSaved": defaults.data(forKey: "demoSnapshot") != nil,
                 "modeHotKeyLabel": modeHotKey.current?.label ?? requestedHotKey.label,
                 "modeHotKeyRegistered": modeHotKey.current != nil,
                 "modeHotKeyError": hotKeyError as Any? ?? NSNull(),

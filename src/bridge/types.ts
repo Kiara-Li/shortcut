@@ -67,6 +67,11 @@ export interface Bridge {
   onAchievement(cb: (achievement: AchievementEntry) => void): () => void
   /** Clear saved cards and restore the default Figma → Photoshop pair. */
   resetAll(): void
+  /** Keep the current collection and history as the demo starting point. */
+  saveDemo(): void
+  /** Return the collection and history to the saved demo starting point. Settings stay as they are. */
+  restoreDemo(): void
+  hasDemo(): boolean
 
   /** Ask for a shortcut hint to be shown. */
   showCard(req: ShowCardRequest): void

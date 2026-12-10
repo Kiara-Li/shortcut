@@ -12,6 +12,8 @@ interface DesktopState {
 
 export interface DesktopStatus {
   accessibility: boolean
+  /** A demo starting point has been saved. */
+  demoSaved?: boolean
   listening: boolean
   paused: boolean
   scope: 'target' | 'all'
@@ -106,6 +108,9 @@ export const desktopBridge: Bridge = {
     return () => { achievementListeners.delete(listener) }
   },
   resetAll: () => desktopCommand('resetAll'),
+  saveDemo: () => desktopCommand('saveDemo'),
+  restoreDemo: () => desktopCommand('restoreDemo'),
+  hasDemo: () => status?.demoSaved === true,
   showCard: (request) => desktopCommand('showCard', request),
   onCardShow: (listener) => {
     cardListeners.add(listener)

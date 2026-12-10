@@ -7,6 +7,7 @@ import type { AchievementEntry, Bridge, HistoryEntry, SavedEntry, ShowCardReques
  */
 
 const STORAGE_KEY = 'shortcut-translator/v1'
+const DEMO_KEY = 'shortcut-translator/demo'
 
 interface Stored {
   pair: Pair | null
@@ -94,6 +95,17 @@ export const localBridge: Bridge = {
     return () => { achievementListeners.delete(listener) }
   },
   resetAll: () => write(EMPTY),
+  saveDemo: () => {
+    try { localStorage.setItem(DEMO_KEY, JSON.stringify({ achievements: state.achievements, historyEnabled: state.historyEnabled })) } catch { return }
+    changeListeners.forEach((cb) => cb())
+  },
+  restoreDemo: () => {
+    let demo: Partial<Pick<Stored, 'achievements' | 'historyEnabled'>>
+    try { demo = JSON.parse(localStorage.getItem(DEMO_KEY) ?? 'null') ?? null } catch { return }
+    if (!demo) return
+    write({ ...state, achievements: demo.achievements ?? {}, historyEnabled: demo.historyEnabled !== false })
+  },
+  hasDemo: () => { try { return localStorage.getItem(DEMO_KEY) !== null } catch { return false } },
 
   showCard: (req) => cardListeners.forEach((cb) => cb(req)),
   onCardShow: (cb) => {
