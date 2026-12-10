@@ -56,8 +56,8 @@
   /* ---- Flashcard (light) ---- */
   --color-card: #ffffff;
   --color-card-muted: #dddddd;
-  --color-card-ink: #414d55;
-  --color-card-ink-soft: #6b7780;
+  --color-card-ink: #303442; /* same ink as the app pages (daylight --color-window-ink) */
+  --color-card-ink-soft: #656a78;
   --color-card-button: rgb(186 186 255 / 0.85);
   --color-card-button-ink: #6f6f8f;
   --color-but: #6767ff;

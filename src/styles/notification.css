@@ -23,12 +23,18 @@
 .is-leaving { opacity: 0; }
 @keyframes learn-reward-in { 0% { opacity: 0; transform: translateY(-12px) rotate(-12deg) scale(1.15); } 65% { opacity: 1; transform: translateY(2px) rotate(4deg) scale(.98); } 100% { opacity: 1; transform: none; } }
 @keyframes learn-rays { 0% { opacity: 0; transform: scale(.8); } 25% { opacity: .7; } 100% { opacity: 0; transform: scale(1.12); } }
+/* After the medal lands, the tip unfolds downward like a letter being opened. */
+@keyframes learn-unfold {
+  0% { max-block-size: 0; margin-top: 0; padding-top: 0; border-top-color: transparent; opacity: 0; transform: perspective(600px) rotateX(-75deg); }
+  100% { max-block-size: 200px; opacity: 1; transform: none; }
+}
 @keyframes learn-arrive { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 @keyframes learn-fold-away { 0% { opacity: 1; transform: perspective(700px) rotateX(0) translateY(0) scale(1); } 50% { opacity: .7; transform: perspective(700px) rotateX(50deg) translateY(-12px) scale(.96); } 100% { opacity: 0; transform: perspective(700px) rotateX(76deg) translateY(-42px) scale(.84); } }
 @media (prefers-reduced-motion: no-preference) {
   .shortcut-hint.learn-notice { animation: learn-arrive 180ms ease-out; }
   .learn-reward { animation: learn-reward-in 280ms cubic-bezier(.2, .85, .3, 1.15) both; }
   .learn-reward-rays { animation: learn-rays 650ms ease-out 180ms both; }
+  .learn-notice.is-complete .learn-feedback { overflow: hidden; transform-origin: top center; animation: learn-unfold 420ms cubic-bezier(.2, .8, .3, 1) 320ms both; }
   .learn-notice.is-leaving { animation: learn-fold-away 220ms cubic-bezier(.45, 0, .85, .35) both; }
 }
 
@@ -38,7 +44,7 @@
 .learn-feedback { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--color-keycap-border); font-size: 13px; line-height: 1.6; color: var(--color-card-ink-soft); }
 .learn-sequence-step { margin-top: 8px; text-align: right; font-size: 11px; color: var(--color-card-ink-soft); }
 .learn-notice:not(:has(.learn-target-slot)) .learn-task { grid-template-columns: 1fr; }
-.learn-reward-rays { stroke: rgb(130 130 145 / .42); stroke-width: 4; filter: blur(.3px) drop-shadow(0 -1px 0 rgb(255 255 255 / .8)); }
+.learn-reward-rays { stroke: rgb(130 130 145 / .42); stroke-width: 3; stroke-linecap: butt; filter: none; }
 
 .learn-task h2.is-long { font-size: 28px; letter-spacing: -.025em; }
 
