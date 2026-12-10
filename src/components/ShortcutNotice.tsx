@@ -45,10 +45,16 @@ export function ShortcutNotice({ card, pressed, phase = 'waiting', completed = f
     return () => observer.disconnect()
   }, [supportsPopover, onMeasure, done, message, step])
 
+  // Remapping: key to key, the same picture as the Remapping choice in Settings (K, three dots, S).
   if (remap) return <article ref={ref} popover={supportsPopover ? 'manual' : undefined}
-    className={`remap-notice${phase === 'leaving' ? ' is-leaving' : ''}`}
+    className={`remap-notice${result === 'sent' ? ' is-sent' : ' is-unsent'}${phase === 'leaving' ? ' is-leaving' : ''}`}
     aria-label={`${action}. ${comboSpoken(pressed)}. ${result === 'sent' ? targets.map(comboSpoken).join(', then ') : remapResult}`}>
-    <span>{comboLabel(pressed)}</span><span className="remap-arrow" aria-hidden="true">→</span><span>{remapResult}</span>
+    <kbd className="remap-key is-from">{comboLabel(pressed)}</kbd>
+    <span className="remap-dots" aria-hidden="true"><i /><i /><i /></span>
+    {result === 'sent' && targets.length
+      ? targets.map((combo, index) => <kbd key={index} className="remap-key is-to">{comboLabel(combo)}</kbd>)
+      : <span className="remap-status">{remapResult}</span>}
+    {card && result === 'sent' && <span className="remap-action">{action}</span>}
   </article>
 
   return <article ref={ref} popover={supportsPopover ? 'manual' : undefined}

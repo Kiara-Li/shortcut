@@ -1,10 +1,11 @@
-import { ArrowRight } from 'lucide-react'
 import { useId, useLayoutEffect, useRef } from 'react'
-import { APPS } from '@/lib/deck'
+import { APPS, parseSequence } from '@/lib/deck'
 import type { HistoryAction } from '@/lib/history'
 import { AppIcon } from './AppIcon'
-import { KeySequence } from './KeyCombo'
+import { comboLabel, comboSpoken } from './KeyCombo'
 import { Button } from './ui/button'
+// Reuses the Remapping notice's keycaps, so the record looks like the receipt you saw while working.
+import '@/styles/notification.css'
 
 /** Read-only key snapshots. Opening this card never executes or learns a shortcut. */
 export function HistoryCard({ action, onClose }: { action: HistoryAction | null; onClose: () => void }) {
@@ -14,21 +15,26 @@ export function HistoryCard({ action, onClose }: { action: HistoryAction | null;
     if (action && !dialog.current?.open) dialog.current?.showModal()
   }, [action])
   const entry = action?.entry
-  return <dialog ref={dialog} aria-labelledby={titleId} className="history-card" onClose={onClose}>
-    {entry && <>
+  // Clicking the dimmed area outside the card closes it, like the other popups.
+  return <dialog ref={dialog} aria-labelledby={titleId} className="history-card" onClose={onClose}
+    onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close() }}>
+    {entry && <div className="history-card-body">
       <h1 id={titleId}>{entry.action.split(' → ')[0]}</h1>
-      <div className="history-card-keys">
-        <section aria-label={`Keys used from ${APPS[entry.from].name}`}>
-          <p><AppIcon app={entry.from} size={22} />{APPS[entry.from].name}</p>
-          <KeySequence keys={entry.fromKeys} />
-        </section>
-        <ArrowRight size={18} aria-hidden="true" />
-        <section aria-label={`Keys used in ${APPS[entry.to].name}`}>
-          <p><AppIcon app={entry.to} size={22} />{APPS[entry.to].name}</p>
-          <KeySequence keys={entry.toKeys} />
-        </section>
+      <div className="history-card-pair">
+        <KeySide label={APPS[entry.from].name} app={entry.from} keys={entry.fromKeys} tone="from" />
+        <span className="remap-dots" aria-hidden="true"><i /><i /><i /></span>
+        <KeySide label={APPS[entry.to].name} app={entry.to} keys={entry.toKeys} tone="to" />
       </div>
-      <form method="dialog"><Button type="submit" autoFocus variant="secondary">Done</Button></form>
-    </>}
+      <form method="dialog"><Button type="submit" autoFocus variant="secondary" className="history-card-done">Done</Button></form>
+    </div>}
   </dialog>
+}
+
+function KeySide({ label, app, keys, tone }: { label: string; app: Parameters<typeof AppIcon>[0]['app']; keys: string; tone: 'from' | 'to' }) {
+  const combos = parseSequence(keys)
+  return <section className={`history-card-side is-${tone}`} aria-label={`${label}: ${combos.map(comboSpoken).join(', then ')}`}>
+    <p aria-hidden="true"><AppIcon app={app} size={24} />{label}</p>
+    <div className="history-card-keys" aria-hidden="true">{combos.map((combo, index) =>
+      <kbd key={index} className={`remap-key is-${tone}`}>{comboLabel(combo)}</kbd>)}</div>
+  </section>
 }

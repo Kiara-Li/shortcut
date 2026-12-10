@@ -85,6 +85,9 @@
 /* Cards: white chunky tiles; the medal becomes a plain coin without ribbons. */
 .collection-panel .achievement-card { min-block-size: 0; border: 2px solid var(--chunk-line); border-block-end-width: 4px; border-block-end-color: var(--chunk-base); border-radius: var(--radius-card); background: var(--color-window); }
 .collection-panel .achievement-card:hover { border-color: var(--c-soft); border-block-end-color: var(--c-soft-base); background: var(--color-window); }
+/* Locked cards are not pressable: no pointer, no hover or press feedback. */
+.collection-panel .achievement-card.is-locked { cursor: default; }
+.collection-panel .achievement-card.is-locked:hover { border-color: var(--chunk-line); border-block-end-color: var(--chunk-base); }
 .collection-panel .achievement-card.is-unlocked { border-color: var(--c-soft); border-block-end-color: var(--c-soft-base); background: var(--color-window); }
 .collection-panel .achievement-card-front { gap: var(--space-3); padding-block: var(--space-5) var(--space-4); }
 /* Medal A (chosen 2026-12-10), shared by Collection cards and the Learning completion notice: fully flat lilac coin, two short ribbons with a fold where they leave it. */
@@ -146,7 +149,7 @@
   .collection-panel[data-direction='forward'] { animation: collection-from-right 280ms cubic-bezier(.2, .8, .3, 1); }
   .collection-panel[data-direction='backward'] { animation: collection-from-left 280ms cubic-bezier(.2, .8, .3, 1); }
   .collection-app, .collection-panel .achievement-card { transition: background-color 150ms, border-color 150ms, transform 120ms ease-out; }
-  .collection-app:active, .collection-panel .achievement-card:active { transform: translateY(2px); }
+  .collection-app:active, .collection-panel .achievement-card:not(.is-locked):active { transform: translateY(2px); }
   .shortcuts-search { animation: collection-search-open 160ms ease-out; transform-origin: right center; }
 }
 /* Each time a collection opens: the tower pops up, confetti bursts from behind it, then the badge and name land. */

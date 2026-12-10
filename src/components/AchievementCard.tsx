@@ -4,8 +4,30 @@ import type { Card } from '@/lib/deck'
 import { AchievementBadge } from './AchievementBadge'
 import { KeySequence } from './KeyCombo'
 
-/** Reusable front/back template. Review content is intentionally placeholder copy. */
+/** Reusable front/back template. Review content is intentionally placeholder copy.
+ * Locked cards show only their front: the back is the reward for unlocking, so they are not buttons and never flip. */
 export function AchievementCard({ card, entry }: { card: Card; entry?: AchievementEntry }) {
+  if (!entry) return <LockedCard card={card} />
+  return <UnlockedCard card={card} />
+}
+
+function CardFront({ card, unlocked }: { card: Card; unlocked: boolean }) {
+  return <>
+    <AchievementBadge card={card} unlocked={unlocked} showStatus={false} />
+    <span className="achievement-title">{card.action.split(' → ')[0]}</span>
+    {card.toKeys && <span className="achievement-keys"><KeySequence keys={card.toKeys} /></span>}
+  </>
+}
+
+function LockedCard({ card }: { card: Card }) {
+  return <article className="achievement-flip" aria-label={`${card.action.split(' → ')[0]}, locked`}>
+    <div className="achievement-card is-locked">
+      <span className="achievement-flip-inner"><span className="achievement-card-front" aria-hidden="true"><CardFront card={card} unlocked={false} /></span></span>
+    </div>
+  </article>
+}
+
+function UnlockedCard({ card }: { card: Card }) {
   const [view, setView] = useState<'front' | 'preview' | 'pinned' | 'dismissed'>('front')
   const flipped = view === 'preview' || view === 'pinned'
   const hoverTimer = useRef<number | undefined>(undefined)
@@ -14,8 +36,8 @@ export function AchievementCard({ card, entry }: { card: Card; entry?: Achieveme
   const noteId = useId()
   const title = card.action.split(' → ')[0]
   return <article className="achievement-flip">
-    <button type="button" className={`achievement-card${entry ? ' is-unlocked' : ''}`} data-flipped={flipped}
-      aria-label={`${title}, ${entry ? 'unlocked' : 'locked'}. Teaching note`} aria-pressed={flipped} aria-describedby={flipped ? noteId : undefined}
+    <button type="button" className="achievement-card is-unlocked" data-flipped={flipped}
+      aria-label={`${title}, unlocked. Teaching note`} aria-pressed={flipped} aria-describedby={flipped ? noteId : undefined}
       onClick={() => { cancelHover(); setView(value => value === 'pinned' ? 'dismissed' : 'pinned') }}
       onPointerEnter={event => {
         if (event.pointerType === 'mouse' && matchMedia('(hover: hover)').matches) {
@@ -29,11 +51,7 @@ export function AchievementCard({ card, entry }: { card: Card; entry?: Achieveme
       onBlur={() => { cancelHover(); setView('front') }}
       onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); cancelHover(); setView('dismissed') } }}>
       <span className="achievement-flip-inner">
-        <span className="achievement-card-front" aria-hidden={flipped}>
-          <AchievementBadge card={card} unlocked={!!entry} showStatus={false} />
-          <span className="achievement-title">{title}</span>
-          {card.toKeys && <span className="achievement-keys"><KeySequence keys={card.toKeys} /></span>}
-        </span>
+        <span className="achievement-card-front" aria-hidden={flipped}><CardFront card={card} unlocked /></span>
         <span className="achievement-card-back" aria-hidden={!flipped}>
           <span id={noteId} className="achievement-teaching-copy">One short sentence about this shortcut goes here.</span>
           <span className="achievement-from"><span>{card.fromKeys.split(/[+,]/).length >= 3 ? 'Figma' : 'In Figma'}</span><KeySequence keys={card.fromKeys} /></span>

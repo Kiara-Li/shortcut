@@ -44,7 +44,7 @@ html:not([data-overlay='true']) body { background: #fff; color: #303442; }
 .tab-bar a[aria-current='page'] { color: #65408c; box-shadow: inset 0 0 0 1px #bd9bdf; }
 .app-page .achievement-card { background: #fff; }
 .app-page .achievement-card.is-unlocked { background: #f5f3ff; border-color: #c9c3ec; }
-.app-page .achievement-card:hover { border-color: var(--color-brand); background: #f0edfc; }
+.app-page .achievement-card:not(.is-locked):hover { border-color: var(--color-brand); background: #f0edfc; }
 /* The existing purple medals stay recognizable on a light collection page. */
 .achievement-medal { --color-brand: #605ce8; --color-brand-tint: #babaff; --color-brand-soft: #9999ff; --color-mode-edge: #53538c; }
 .app-page .is-unlocked .medal-face, .app-page .is-unlocked .medal-status { color: #303442; }

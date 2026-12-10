@@ -35,14 +35,16 @@
 .history-action[data-selected='true'], .history-action:active { background: var(--color-mode-selected); }
 
 /* Read-only detail card: historical keys never depend on the current app pair. */
-.history-card { inline-size: min(380px, calc(100% - 32px)); max-block-size: calc(100dvh - 32px); margin: auto; padding: var(--space-6); border: 1px solid var(--color-field-border); border-radius: var(--radius-card); background: var(--color-window); color: var(--color-window-ink); box-shadow: var(--shadow-window); overflow: auto; }
-.history-card h1 { font-size: var(--text-heading); font-weight: 600; line-height: 1.2; letter-spacing: -.025em; }
-.history-card-keys { display: grid; grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr); align-items: center; gap: var(--space-3); margin-block: var(--space-6); }
-.history-card-keys > section { display: grid; align-content: start; justify-items: start; gap: var(--space-4); min-inline-size: 0; }
-.history-card-keys p { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); font-size: var(--text-small); color: var(--color-window-ink-muted); }
-.history-card-keys > svg { color: #a57ed8; }
-.history-card-keys [data-slot='kbd'] { background: var(--color-keycap-dark); border-color: var(--color-keycap-dark-border); color: var(--color-window-ink); box-shadow: 0 2px 0 #d5d3e0; }
-.history-card form { display: flex; justify-content: flex-end; }
+/* History record: title, then the same key-to-key picture as the Remapping notice, then Done. */
+.history-card { inline-size: min(360px, calc(100% - var(--space-8))); max-block-size: calc(100dvh - var(--space-8)); margin: auto; padding: 0; border: 1px solid var(--color-field-border); border-radius: var(--radius-card); background: var(--color-window); color: var(--color-window-ink); box-shadow: var(--shadow-window); overflow: auto; }
+.history-card-body { display: grid; gap: var(--space-6); padding: var(--space-6); }
+.history-card h1 { font-size: var(--text-heading); font-weight: 600; line-height: 1.2; }
+.history-card-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: var(--space-4); padding: var(--space-5) var(--space-4); border: 1px solid var(--color-field-border); border-radius: var(--radius-card); background: var(--color-tile); }
+.history-card-pair > .remap-dots { block-size: 40px; align-items: center; } /* centred on the keycaps */
+.history-card-side { display: grid; justify-items: center; gap: var(--space-3); min-inline-size: 0; }
+.history-card-side p { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-small); color: var(--color-window-ink-muted); }
+.history-card-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+.history-card-done { inline-size: 100%; min-block-size: 48px; font-size: var(--text-body); }
 .history-card:modal { overscroll-behavior: contain; }
 .history-card::backdrop { background: rgb(32 30 46 / .22); overflow: hidden; overscroll-behavior: contain; }
 
@@ -58,7 +60,7 @@
   .history-card[open], .confirm-dialog[open] { animation: control-enter 160ms ease-out; }
   .mode-switch::before { transition: translate 140ms ease-out; }
   .mode-choice, .achievement-card, [data-slot='button'] { transition: transform 140ms ease-out, background-color 150ms, border-color 150ms, color 150ms, box-shadow 150ms; }
-  .mode-choice:active, .achievement-card:active, [data-slot='button']:not(:disabled):active { transform: scale(.985); }
+  .mode-choice:active, .achievement-card:not(.is-locked):active, [data-slot='button']:not(:disabled):active { transform: scale(.985); }
   .select-chevron, .shortcut-chevron { transition: rotate 140ms ease-out; }
   .select-trigger[data-state='open'] .select-chevron { rotate: 180deg; }
 }

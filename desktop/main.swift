@@ -605,7 +605,8 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let screen = screenForHint()
         hintScreen = screen
         panel.ignoresMouseEvents = true
-        hintWidth = 272
+        // Same width as Learning so longer action names fit; the transparent rest ignores the mouse.
+        hintWidth = 392
         panel.setFrame(HintPlacement.frame(in: screen.visibleFrame, height: 120, width: hintWidth), display: true)
         let request: [String: Any] = ["pressed": combo.json, "at": NSNull(), "source": "remap", "remapResult": result]
         if overlayReady { emit(cardWeb, "card", request) } else { pendingCard = request }

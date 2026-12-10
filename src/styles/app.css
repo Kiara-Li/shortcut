@@ -141,7 +141,8 @@ html {
 .achievement-section > h2 > span { color: var(--color-window-title); font-size: var(--text-small); font-weight: 400; }
 .achievement-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 164px), 1fr)); gap: var(--space-4); }
 .achievement-card { display: flex; flex-direction: column; align-items: center; inline-size: 100%; block-size: 100%; min-block-size: 232px; gap: var(--space-4); padding: var(--space-5) var(--space-3); border: 1px solid var(--color-field-border); border-radius: var(--radius-card); background: var(--color-tile); text-align: center; cursor: pointer; }
-.achievement-card:hover { border-color: var(--color-keycap-dark-border); background: var(--color-tile-hover); }
+.achievement-card.is-locked { cursor: default; }
+.achievement-card:not(.is-locked):hover { border-color: var(--color-keycap-dark-border); background: var(--color-tile-hover); }
 .achievement-card.is-unlocked { border-color: var(--color-mode-edge); background: linear-gradient(155deg, var(--color-mode-selected), var(--color-tile)); }
 .achievement-title { max-inline-size: 16ch; font-size: var(--text-body); font-weight: 400; line-height: 1.35; }
 .achievement-keys { margin-block-start: auto; font-size: var(--text-small); }

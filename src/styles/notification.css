@@ -50,13 +50,29 @@
 
 /* Native NSPanel has 16px shadow space: keep the blur inside that boundary. */
 .hint-layer:has(.learn-notice) { box-shadow: none; overflow: visible; }
-/* Passive key-only receipt. Every Remapping result stays on this small surface. */
-.remap-notice { display: flex; align-items: center; justify-content: center; gap: 10px; width: max-content; max-width: min(240px, 100%); min-height: 32px; margin-left: auto; padding: 6px 12px; border: 1px solid #ded9e5; border-radius: 10px; background: rgb(255 255 255 / .96); color: var(--color-card-ink); box-shadow: 0 2px 6px rgb(54 45 65 / .08); font: 400 .8125rem/1.4 var(--font-sans); }
-.remap-notice > span { overflow-wrap: anywhere; }
-.remap-notice .remap-arrow { flex-shrink: 0; color: #8b879a; }
-.remap-notice[popover] { position: fixed; inset: 16px 16px auto auto; margin: 0; max-width: min(240px, calc(100vw - 32px)); }
+@keyframes remap-dot-pass { 0%, 45%, 100% { scale: 1; } 18% { background-color: #9a68dd; scale: 1.4; } }
+@keyframes remap-receive { 0%, 40%, 70%, 100% { scale: 1; } 52% { scale: 1.05; } }
+/* Remapping receipt, key to key: the Settings Remapping art made into a notice. Passive: no focus, no clicks. */
+.remap-notice { --remap-in: 0; display: flex; align-items: center; gap: var(--space-3); inline-size: max-content; max-inline-size: 100%; min-block-size: 64px; margin-inline-start: auto; padding: calc(var(--space-3) - 1px) var(--space-4); /* 64px tall including the 1px border */ border: 1px solid #e6e4ee; border-radius: var(--radius-card); background: #fff; color: var(--color-card-ink); box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 1px 2px rgb(0 0 0 / .06); font-family: var(--font-sans); color-scheme: light; }
+.remap-key { display: grid; place-items: center; flex-shrink: 0; min-inline-size: 40px; block-size: 40px; padding-inline: var(--space-2); border-radius: 10px; font: 600 var(--text-heading)/1 var(--font-sans); white-space: nowrap; }
+.remap-key.is-from { border: 2px solid #d8d5e3; border-block-end-width: 5px; background: #fff; color: var(--color-card-ink); }
+.remap-key.is-to { border-block-end: 5px solid #9a68dd; background: #b787f2; color: #fff; }
+.remap-dots { display: flex; flex-shrink: 0; gap: var(--space-1); }
+.remap-dots i { inline-size: 5px; block-size: 5px; border-radius: 50%; background: #ddcdf3; }
+.remap-dots i:nth-child(2) { background: #c3a8e8; }
+.remap-dots i:nth-child(3) { background: #b787f2; }
+.remap-notice.is-unsent .remap-dots i { background: #e6e4ee; }
+.remap-status { font-size: var(--text-body); color: var(--color-card-ink-soft); white-space: nowrap; }
+.remap-action { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-body); font-weight: 600; }
+.remap-notice[popover] { position: fixed; inset: 16px 16px auto auto; margin: 0; max-inline-size: calc(100vw - 32px); }
 .hint-layer:has(.remap-notice) { box-shadow: none; overflow: visible; }
+@media (forced-colors: active) { .remap-notice { border-color: CanvasText; } .remap-key { border: 1px solid CanvasText; } }
 @media (prefers-reduced-motion: no-preference) {
-  .remap-notice { animation: learn-arrive 140ms ease-out; transition: opacity 140ms ease-out, transform 140ms ease-out; }
+  .remap-notice { animation: learn-arrive 160ms ease-out; transition: opacity 140ms ease-out, transform 140ms ease-out; }
   .remap-notice.is-leaving { transform: translateY(-4px); }
+  /* One colour pass K → S as the notice arrives, then S nudges as it receives the key (same as Settings). */
+  .remap-notice.is-sent .remap-dots i { animation: remap-dot-pass 1100ms ease-in-out calc(120ms + var(--i, 0) * 120ms) 1 both; }
+  .remap-dots i:nth-child(2) { --i: 1; } .remap-dots i:nth-child(3) { --i: 2; }
+  .remap-notice.is-sent .remap-key.is-to { animation: remap-receive 1100ms ease-in-out 120ms 1; }
 }
+
