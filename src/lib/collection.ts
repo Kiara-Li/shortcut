@@ -43,3 +43,11 @@ export function matchesQuery(card: { action: string; toKeys?: string | null; fro
   if (!q) return true
   return [card.action, card.toKeys ?? '', card.fromKeys ?? ''].some((text) => text.toLowerCase().includes(q))
 }
+
+/** Hidden challenge per group: how close a group is to revealing it. Near means started and three or fewer to go. */
+export type ChallengeStage = 'start' | 'progress' | 'near' | 'ready'
+export function challengeStage(done: number, total: number): ChallengeStage {
+  if (total > 0 && done >= total) return 'ready'
+  if (done === 0) return 'start'
+  return total - done <= 3 ? 'near' : 'progress'
+}

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { Pair } from '@/lib/deck'
+import type { ChallengeRecord } from '@/lib/challenges'
 import type { AchievementEntry, Bridge, HistoryEntry, SavedEntry, ShowCardRequest } from './types'
 
 interface DesktopState {
@@ -8,6 +9,7 @@ interface DesktopState {
   achievements?: Record<string, AchievementEntry>
   history?: HistoryEntry[]
   historyEnabled?: boolean
+  challenges?: Record<string, ChallengeRecord>
 }
 
 export interface DesktopStatus {
@@ -49,6 +51,7 @@ let state = window.shortcutNative?.state ?? { pair: null, saved: {} }
 let savedList = Object.values(state.saved)
 let achievementList = Object.values(state.achievements ?? {})
 let historyList = state.history ?? []
+let challengeMap = state.challenges ?? {}
 let status = window.shortcutNative?.status ?? null
 const listeners = new Set<() => void>()
 const statusListeners = new Set<() => void>()
@@ -66,6 +69,7 @@ window.addEventListener('shortcut-native', (event) => {
     savedList = Object.values(state.saved)
     achievementList = Object.values(state.achievements ?? {})
     historyList = state.history ?? []
+    challengeMap = state.challenges ?? {}
     listeners.forEach((listener) => listener())
   } else if (message.type === 'status') {
     status = message.value
@@ -76,6 +80,8 @@ window.addEventListener('shortcut-native', (event) => {
     achievementListeners.forEach((listener) => listener(message.value))
   } else if (message.type === 'learningComplete' || message.type === 'learningStep') {
     window.dispatchEvent(new CustomEvent('shortcut-learning', { detail: message.value }))
+  } else if (message.type === 'challengeRelease' || message.type === 'challengeStep' || message.type === 'challengeDone') {
+    window.dispatchEvent(new CustomEvent('shortcut-challenge', { detail: { type: message.type, ...message.value } }))
   } else if (message.type === 'dismiss') {
     window.dispatchEvent(new Event('shortcut-dismiss'))
   } else if (message.type === 'details') {
@@ -111,6 +117,9 @@ export const desktopBridge: Bridge = {
   saveDemo: () => desktopCommand('saveDemo'),
   restoreDemo: () => desktopCommand('restoreDemo'),
   hasDemo: () => status?.demoSaved === true,
+  getChallenges: () => challengeMap,
+  setChallenge: (key, status) => desktopCommand('setChallenge', { key, status }),
+  releaseChallenge: (key) => desktopCommand('releaseChallenge', key),
   showCard: (request) => desktopCommand('showCard', request),
   onCardShow: (listener) => {
     cardListeners.add(listener)

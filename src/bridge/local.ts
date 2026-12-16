@@ -1,4 +1,5 @@
 import type { Pair } from '@/lib/deck'
+import type { ChallengeRecord } from '@/lib/challenges'
 import type { AchievementEntry, Bridge, HistoryEntry, SavedEntry, ShowCardRequest } from './types'
 
 /**
@@ -14,16 +15,17 @@ interface Stored {
   saved: Record<string, SavedEntry>
   achievements: Record<string, AchievementEntry>
   historyEnabled: boolean
+  challenges: Record<string, ChallengeRecord>
 }
 
-const EMPTY: Stored = { pair: { from: 'figma', to: 'photoshop' }, saved: {}, achievements: {}, historyEnabled: true }
+const EMPTY: Stored = { pair: { from: 'figma', to: 'photoshop' }, saved: {}, achievements: {}, historyEnabled: true, challenges: {} }
 
 function read(): Stored {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return EMPTY
     const parsed = JSON.parse(raw) as Partial<Stored>
-    return { pair: parsed.pair ?? EMPTY.pair, saved: parsed.saved ?? {}, achievements: parsed.achievements ?? {}, historyEnabled: parsed.historyEnabled !== false }
+    return { pair: parsed.pair ?? EMPTY.pair, saved: parsed.saved ?? {}, achievements: parsed.achievements ?? {}, historyEnabled: parsed.historyEnabled !== false, challenges: parsed.challenges ?? {} }
   } catch {
     // Private mode, blocked storage or corrupt JSON: start fresh in memory.
     return EMPTY
@@ -96,17 +98,21 @@ export const localBridge: Bridge = {
   },
   resetAll: () => write(EMPTY),
   saveDemo: () => {
-    try { localStorage.setItem(DEMO_KEY, JSON.stringify({ achievements: state.achievements, historyEnabled: state.historyEnabled })) } catch { return }
+    try { localStorage.setItem(DEMO_KEY, JSON.stringify({ achievements: state.achievements, historyEnabled: state.historyEnabled, challenges: state.challenges })) } catch { return }
     changeListeners.forEach((cb) => cb())
   },
   restoreDemo: () => {
-    let demo: Partial<Pick<Stored, 'achievements' | 'historyEnabled'>>
+    let demo: Partial<Pick<Stored, 'achievements' | 'historyEnabled' | 'challenges'>>
     try { demo = JSON.parse(localStorage.getItem(DEMO_KEY) ?? 'null') ?? null } catch { return }
     if (!demo) return
-    write({ ...state, achievements: demo.achievements ?? {}, historyEnabled: demo.historyEnabled !== false })
+    write({ ...state, achievements: demo.achievements ?? {}, historyEnabled: demo.historyEnabled !== false, challenges: demo.challenges ?? {} })
   },
   hasDemo: () => { try { return localStorage.getItem(DEMO_KEY) !== null } catch { return false } },
 
+  getChallenges: () => state.challenges,
+  setChallenge: (key, status) => write({ ...state, challenges: { ...state.challenges, [key]: { status, at: Date.now() } } }),
+  // The browser preview has no target app: open the steps in the page's own notice layer.
+  releaseChallenge: (key) => window.dispatchEvent(new CustomEvent('shortcut-challenge', { detail: { type: 'challengeRelease', key } })),
   showCard: (req) => cardListeners.forEach((cb) => cb(req)),
   onCardShow: (cb) => {
     cardListeners.add(cb)

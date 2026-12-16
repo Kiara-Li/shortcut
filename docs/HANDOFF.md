@@ -42,6 +42,8 @@ Crosskey 是 macOS 快捷键迁移辅助工具。用户熟悉来源软件的快�
 3. **Collection 奖章定稿（2026-12-10）**：用户选定 A · Flat lilac：完全扁平无高光/阴影；浅紫外圈 `#ddcdf3`、更浅紫面 `#f3edfc`、深紫图标 `#6500ff`；两条短飘带 `#b787f2` 紧贴奖牌，出口处折痕 `#9a68dd`；未解锁同形浅灰。悬停保持原位翻面动画。
 4. **奖赏系统重做**：Collection 前端已实现（2026-12-10，分支 `photoshop-remap`）：每个软件一张卡片切换、城堡插画等级（Starter/Beginner/Intermediate/Advanced/Expert，按数量四等分）、Shortcuts 行内搜索、可收起分组、卡片背面一句话 + Figma 键；Illustrator 排在前面；每次进入页面或切换软件播放庆祝动画；Illustrator 用 Crosskey 紫色，Photoshop 页面整体用 Photoshop 蓝（用户确认保留，底部导航栏仍为紫色）。原生端 Learning 初见解锁、重复完成短确认、同键卡片初见解锁已实现（2026-12-10，`ba9b733`）；彩带庆祝用户决定不做；仍待 originals 解锁路径与真实数据；Remapping 初见是否解锁待用户决定。
 
+5. **隐藏挑战（2026-12-15 接入）**：每个 Collection 分组一条浅紫横幅（`HiddenChallenge.tsx`，徽章探出顶部；start / progress / near（已开始且差 ≤3）/ ready / soon / done）。数据在 `src/lib/challenges.ts`：目前只有 Illustrator · Edit & select 的 **Transform Again**（⌥ 拖一份 → ⌘D ×3）有步骤，其他组只有图标（sparkling / loop / eye），集满显示 “Its hidden challenge is on the way”，不弹通知。通知 `ChallengeNotice.tsx`：分组刚集满（Learning 卡收起后）出现 Release / Later；Release → 徽章起跳落地、少量彩纸 → 步骤拉开；步骤只由原生 `ChallengeTracker.swift` 按真实输入推进（Option 拖动、非重复 ⌘D），挑战进行中目标软件的按键全部原样透传、Esc 不关通知；完成后 “Unleashed!” 并记录 `state.challenges[app:group] = done`。Collection 横幅的 Release 会切到目标软件并直接打开步骤。演示存档已调为 Edit & select 13/14（只差 Copy ⌘C），Restore/Reset 一并恢复挑战状态。待实机验证；菜单栏红点未做；全屏释放未定。
+
 ## 待完成清单（用户已确认要做，2026-12-10）
 
 按用户要求先记录，之后逐项处理；每项做之前先和用户确认范围。

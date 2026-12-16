@@ -1,4 +1,5 @@
 import type { AppId, Combo, Pair } from '@/lib/deck'
+import type { ChallengeRecord, ChallengeStatus } from '@/lib/challenges'
 
 /**
  * The only way UI code talks to "the outside world" (storage, the OS).
@@ -72,6 +73,12 @@ export interface Bridge {
   /** Return the collection and history to the saved demo starting point. Settings stay as they are. */
   restoreDemo(): void
   hasDemo(): boolean
+
+  /** Hidden challenges by `app:group`: seen when its group fills, released, or done. */
+  getChallenges(): Record<string, ChallengeRecord>
+  setChallenge(key: string, status: ChallengeStatus): void
+  /** From the Collection: bring the target app forward and open the challenge's steps. */
+  releaseChallenge(key: string): void
 
   /** Ask for a shortcut hint to be shown. */
   showCard(req: ShowCardRequest): void

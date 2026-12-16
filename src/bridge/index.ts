@@ -26,3 +26,7 @@ export function useHistory() {
 export function useHistoryEnabled() {
   return useSyncExternalStore(bridge.subscribe, bridge.getHistoryEnabled)
 }
+
+export function useChallenges() {
+  return useSyncExternalStore(bridge.subscribe, bridge.getChallenges)
+}

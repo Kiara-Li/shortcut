@@ -78,7 +78,7 @@ export function Achievements({ deck }: { deck: Deck }) {
         if (!cards.length) return null
         const total = summary.cards.filter((card) => groupOf(card) === group.id).length
         const done = summary.cards.filter((card) => groupOf(card) === group.id && summary.unlocked.has(card.id)).length
-        return <CollectionSection key={group.id} id={`${current.to}-${group.id}`} title={group.label} done={done} total={total}
+        return <CollectionSection key={group.id} id={`${current.to}-${group.id}`} app={current.to} group={group.id} title={group.label} done={done} total={total}
           cards={cards} entries={summary.unlocked} forceOpen={!!query} />
       })}
       {!query && originals.length > 0 && <CollapsibleSection id={`${current.to}-originals`} title={`${APPS[current.to].name} originals`}

@@ -59,7 +59,7 @@ if (command !== 'open') {
 </dict></plist>
 `)
   const sources = [
-    'desktop/ShortcutPolicy.swift', 'desktop/CompletionTracker.swift', 'desktop/ModeHotKey.swift', 'desktop/TextEntryGuard.swift', 'desktop/ModePopover.swift', 'desktop/HintPlacement.swift',
+    'desktop/ShortcutPolicy.swift', 'desktop/CompletionTracker.swift', 'desktop/ChallengeTracker.swift', 'desktop/ModeHotKey.swift', 'desktop/TextEntryGuard.swift', 'desktop/ModePopover.swift', 'desktop/HintPlacement.swift',
     'desktop/Remapping.swift', 'desktop/RemapHistory.swift', 'desktop/Diagnostics.swift', 'desktop/main.swift',
   ]
   const architectures = universal ? ['arm64', 'x86_64'] : [process.arch === 'arm64' ? 'arm64' : 'x86_64']

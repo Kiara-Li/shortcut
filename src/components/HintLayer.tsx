@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { bridge, type ShowCardRequest } from '@/bridge'
+import { bridge, useAchievements, useChallenges, type ShowCardRequest } from '@/bridge'
 import { desktopCommand, isDesktop, isOverlay } from '@/bridge/desktop'
-import { originalCard, originalsFor } from '@/lib/collection'
+import { collectionCards, GROUPS, groupOf, originalCard, originalsFor, type GroupId } from '@/lib/collection'
+import { challengeFor, challengeKey, isPlayable } from '@/lib/challenges'
+import { ChallengeNotice } from './ChallengeNotice'
 import { APPS, lookup as lookupCombo, type Deck, type Lookup } from '@/lib/deck'
 import { comboSpoken } from './KeyCombo'
 import { learningMessage } from '@/lib/learning'
@@ -15,6 +17,7 @@ export function HintLayer({ deck }: { deck: Deck }) {
     /** Same key in both apps: shown once, already finished. */ sameKey?: boolean
     /** A hidden original found in the target app: shown once, already finished. */ original?: boolean } | null>(null)
   const nextId = useRef(0)
+  const [challenge, setChallenge] = useState<{ group: GroupId; released: boolean; step: number; id: number } | null>(null)
   const returnFocus = useRef<HTMLElement | null>(null)
   const close = useCallback(() => {
     if (!isDesktop && document.activeElement?.closest('.shortcut-hint') && returnFocus.current?.isConnected) {
@@ -34,6 +37,7 @@ export function HintLayer({ deck }: { deck: Deck }) {
     if (document.activeElement instanceof HTMLElement && !document.activeElement.closest('.shortcut-hint')) {
       returnFocus.current = document.activeElement
     }
+    setChallenge((current) => current?.released ? current : null)
     setShown({ id: nextId.current++, lookup: result, remap: request.source === 'remap', result: request.remapResult, completed: sameKey, step: 0, session: request.session, sameKey, original: !!original })
   }), [deck])
 
@@ -60,14 +64,86 @@ export function HintLayer({ deck }: { deck: Deck }) {
     return () => window.removeEventListener('shortcut-learning', onLearning)
   }, [])
 
+  // Hidden challenge: queued when a playable group fills, shown once the learning card has gone.
+  const achievements = useAchievements()
+  const challenges = useChallenges()
+  const [queued, setQueued] = useState<GroupId | null>(null)
+  const fullGroups = useRef<Set<GroupId> | null>(null)
+  useEffect(() => {
+    const cards = collectionCards(deck)
+    const owned = new Set(achievements.filter((entry) => entry.to === deck.to).map((entry) => entry.cardId))
+    const full = new Set(GROUPS.map((group) => group.id).filter((group) => {
+      const inGroup = cards.filter((item) => groupOf(item) === group)
+      return inGroup.length > 0 && inGroup.every((item) => owned.has(item.id))
+    }))
+    // Groups already full when this layer starts never announce themselves again.
+    const before = fullGroups.current
+    fullGroups.current = full
+    if (!before) return
+    const fresh = [...full].find((group) => !before.has(group) && isPlayable(challengeFor(deck.to, group)) && !challenges[challengeKey(deck.to, group)])
+    if (fresh) setQueued(fresh)
+  }, [achievements, challenges, deck])
+
+  const present = useCallback((group: GroupId, released: boolean) => {
+    setShown(null)
+    setChallenge({ group, released, step: 0, id: nextId.current++ })
+    if (isOverlay) desktopCommand('presentChallenge')
+  }, [])
+  useEffect(() => {
+    if (!queued || shown || challenge) return
+    const timer = window.setTimeout(() => {
+      bridge.setChallenge(challengeKey(deck.to, queued), 'seen')
+      setQueued(null)
+      present(queued, false)
+    }, 700)
+    return () => window.clearTimeout(timer)
+  }, [queued, shown, challenge, deck, present])
+
+  useEffect(() => {
+    const onChallenge = (event: Event) => {
+      const detail = (event as CustomEvent<{ type: string; key?: string; step?: number }>).detail
+      if (detail.type === 'challengeRelease' && detail.key) {
+        const group = GROUPS.find((item) => challengeKey(deck.to, item.id) === detail.key)?.id
+        if (!group) return
+        present(group, true)
+        if (isOverlay) desktopCommand('challengeStart', { key: detail.key, detect: challengeFor(deck.to, group).steps?.map((item) => item.detect) ?? [] })
+      } else if (detail.type === 'challengeStep' || detail.type === 'challengeDone') {
+        const total = challenge ? challengeFor(deck.to, challenge.group).steps?.length ?? 0 : 0
+        setChallenge((current) => current && { ...current, step: detail.type === 'challengeDone' ? total : detail.step ?? current.step })
+        // Native records completion itself; the browser preview keeps its own record.
+        if (detail.type === 'challengeDone' && challenge && !isDesktop) bridge.setChallenge(challengeKey(deck.to, challenge.group), 'done')
+      }
+    }
+    window.addEventListener('shortcut-challenge', onChallenge)
+    return () => window.removeEventListener('shortcut-challenge', onChallenge)
+  }, [deck, present, challenge])
+
+  const closeChallenge = useCallback(() => {
+    setChallenge(null)
+    if (isOverlay) desktopCommand('hideCard')
+  }, [])
+  const measureChallenge = useCallback((height: number) => { if (isOverlay) desktopCommand('setHintHeight', height + 32) }, [])
+
   const card = shown?.lookup.kind === 'card' ? shown.lookup.card : null
   const sameKeyNote = shown?.original ? `Only in ${APPS[deck.to].name}.` : `Same key in ${APPS[deck.to].name}.`
   const announcement = shown?.remap ? `${card?.action ?? 'Shortcut'}. ${shown.result === 'sent' ? 'Target shortcut sent.' : 'Not remapped.'}` : shown ? card
     ? shown.completed ? shown.sameKey ? `${card.action} unlocked. ${sameKeyNote}` : shown.repeat ? `${card.action}. Correct.` : `${card.action}. ${learningMessage(card)}` : `${card.action}. ${card.toKeys ? `Target shortcut: ${card.toKeys}.` : 'No direct equivalent.'}`
     : `${comboSpoken(shown.lookup.pressed)} is not in this collection yet.` : ''
 
+  const active = challenge ? challengeFor(deck.to, challenge.group) : null
   return <>
     <p role="status" aria-atomic="true" className="sr-only">{announcement}</p>
+    {challenge && active && <div className={isOverlay ? 'hint-layer hint-layer-native' : 'hint-layer'}>
+      <ChallengeNotice key={challenge.id} app={APPS[deck.to].name} groupLabel={GROUPS.find((item) => item.id === challenge.group)!.label}
+        challenge={active} released={challenge.released} step={challenge.step}
+        onRelease={() => {
+          setChallenge((current) => current && { ...current, released: true })
+          if (isOverlay) desktopCommand('challengeStart', { key: challengeKey(deck.to, challenge.group), detect: active?.steps?.map((item) => item.detect) ?? [] })
+          else bridge.setChallenge(challengeKey(deck.to, challenge.group), 'released')
+        }}
+        onLater={() => { if (isOverlay) desktopCommand('challengeStop') }}
+        onClose={closeChallenge} onMeasure={measureChallenge} topLayer />
+    </div>}
     {shown && <div className={`${isOverlay ? 'hint-layer hint-layer-native' : 'hint-layer'}${shown.remap ? ' hint-layer-remap' : ''}`}>
       {shown.remap ? <RemapToast key={shown.id} lookup={shown.lookup} result={shown.result} onClose={close} />
         : <ShortcutHint key={shown.id} lookup={shown.lookup} completed={shown.completed} step={shown.step} repeat={shown.repeat} note={shown.sameKey ? sameKeyNote : undefined} onClose={close} />}

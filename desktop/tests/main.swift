@@ -458,4 +458,22 @@ let menuAtEdge = HintPlacement.menuFrame(anchor: CGRect(x: 1370, y: 880, width: 
 expect(menuAtEdge.maxX == 1432 && menuAtEdge.width == 288, "Menu stays inside the display near its right edge")
 let menuOnLeftScreen = HintPlacement.menuFrame(anchor: CGRect(x: -900, y: 880, width: 54, height: 24), in: CGRect(x: -1440, y: 0, width: 1440, height: 880), size: menuSize)
 expect(menuOnLeftScreen.minX == -900 && menuOnLeftScreen.maxY == 878, "Menu alignment respects another display's screen origin")
+
+// Hidden challenge: steps advance in order on real input only.
+var challenge = ChallengeTracker()
+expect(!challenge.start(key: "illustrator:edit", detect: ["alt-drag", "not a key"]), "A challenge with an unknown step must not start")
+expect(challenge.start(key: "illustrator:edit", detect: ["alt-drag", "Cmd+D", "Cmd+D", "Cmd+D"]), "Transform Again must start")
+let cmdD = ShortcutStep(key: "D", cmd: true, shift: false, alt: false, ctrl: false)
+expect(!challenge.observeKey(cmdD, repeated: false), "Cmd+D before the Option-drag must not count")
+expect(!challenge.observeDrag(flags: []), "A plain drag is not a copy drag")
+expect(challenge.observeDrag(flags: [.maskAlternate]), "An Option-drag completes step 1")
+expect(!challenge.observeDrag(flags: [.maskAlternate]), "A second drag must not skip a step")
+expect(!challenge.observeKey(cmdD, repeated: true), "A held Cmd+D must not count")
+expect(challenge.observeKey(cmdD, repeated: false) && challenge.observeKey(cmdD, repeated: false), "Two Cmd+D presses advance")
+expect(!challenge.isDone, "Three of four steps is not done")
+expect(challenge.observeKey(cmdD, repeated: false) && challenge.isDone, "The third Cmd+D finishes the challenge")
+expect(!challenge.observeKey(cmdD, repeated: false), "Nothing counts after done")
+challenge.stop()
+expect(!challenge.isActive && !challenge.observeDrag(flags: [.maskAlternate]), "Stopped challenges ignore input")
+
 print("Passed \(checks) native shortcut, mode, input-protection, remapping, history and achievement checks.")

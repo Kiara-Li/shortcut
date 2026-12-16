@@ -106,6 +106,7 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     private var learningCardID: String?
     private var learningSession = 0
     private var completion = CompletionTracker()
+    private var challenge = ChallengeTracker()
     private var catalog: [LearningCard] = []
     private var originals = OriginalShortcuts(json: nil)
     private var overlayReady = false
@@ -320,12 +321,13 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         case "resetAll":
             cancelRemaps(); hideCard(); completion.clear(); followThrough.clear(); figmaMode = false; celebrationPanel.orderOut(nil)
             historyEpoch += 1; history.clear(); history.setEnabled(true)
-            state = ["pair": ["from": "figma", "to": "photoshop"], "saved": [String: Any](), "achievements": [String: Any](), "history": history.json, "historyEnabled": true]; save()
+            state = ["pair": ["from": "figma", "to": "photoshop"], "saved": [String: Any](), "achievements": [String: Any](), "challenges": [String: Any](), "history": history.json, "historyEnabled": true]; save()
             updateModeKeys(); refresh()
         case "saveDemo":
             // The demo starting point: collection and history only, kept on this Mac.
             let demo: [String: Any] = ["achievements": state["achievements"] ?? [String: Any](), "history": history.json,
-                                       "historyEnabled": state["historyEnabled"] as? Bool ?? true]
+                                       "historyEnabled": state["historyEnabled"] as? Bool ?? true,
+                                       "challenges": state["challenges"] ?? [String: Any]()]
             defaults.set(try? JSONSerialization.data(withJSONObject: demo), forKey: "demoSnapshot")
             Diagnostics.log("demo progress saved: \((demo["achievements"] as? [String: Any])?.count ?? 0) cards")
             refresh()
@@ -339,6 +341,8 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             historyEpoch += 1
             history = RemapHistory(raw: demo["history"], enabled: demo["historyEnabled"] as? Bool ?? true)
             state["achievements"] = demo["achievements"] as? [String: Any] ?? [:]
+            // Challenges go back too, so a demo can unlock and release them again.
+            state["challenges"] = demo["challenges"] as? [String: Any] ?? [:]
             state["history"] = history.json; state["historyEnabled"] = history.isEnabled
             save(); refresh()
             Diagnostics.log("demo progress restored: \((state["achievements"] as? [String: Any])?.count ?? 0) cards")
@@ -361,6 +365,23 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             celebrationReady = true
             if let entry = pendingAchievement { pendingAchievement = nil; emit(celebrationWeb, "achievement", entry) }
         case "hideCard": hideCard()
+        case "presentChallenge": presentChallenge()
+        case "challengeStart":
+            guard let request = value as? [String: Any], let key = request["key"] as? String,
+                  let detect = request["detect"] as? [String] else { return }
+            if challenge.start(key: key, detect: detect) { recordChallenge(key, status: "released") }
+            Diagnostics.log("challenge started: \(key) steps=\(detect.count) active=\(challenge.isActive)")
+        case "challengeStop": challenge.stop(); hideCard()
+        case "setChallenge":
+            guard let request = value as? [String: Any], let key = request["key"] as? String,
+                  let status = request["status"] as? String, ["seen", "released", "done"].contains(status) else { return }
+            recordChallenge(key, status: status)
+        case "releaseChallenge":
+            guard let key = value as? String, key.hasPrefix(target + ":") else { return }
+            // From the Collection: bring the target app forward, then open the steps over it.
+            NSWorkspace.shared.runningApplications.first { ShortcutPolicy.isTarget($0.bundleIdentifier, target: target) }?.activate()
+            presentChallenge()
+            emit(cardWeb, "challengeRelease", ["key": key])
         case "setHintHeight":
             guard message.webView === cardWeb, let height = value as? Double, height.isFinite,
                   let screen = hintScreen else { return }
@@ -438,6 +459,7 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let mask = (CGEventMask(1) << CGEventType.keyDown.rawValue) | (CGEventMask(1) << CGEventType.keyUp.rawValue)
             | (CGEventMask(1) << CGEventType.leftMouseDown.rawValue) | (CGEventMask(1) << CGEventType.leftMouseUp.rawValue)
             | (CGEventMask(1) << CGEventType.flagsChanged.rawValue) | (CGEventMask(1) << CGEventType.rightMouseDown.rawValue)
+            | (CGEventMask(1) << CGEventType.leftMouseDragged.rawValue)
         tap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
                                eventsOfInterest: mask, callback: { _, type, event, context in
             guard let context = context else { return Unmanaged.passUnretained(event) }
@@ -477,6 +499,13 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         if type == .rightMouseDown { return Unmanaged.passUnretained(event) }
         let active = NSWorkspace.shared.frontmostApplication
         let inTarget = ShortcutPolicy.isTarget(active?.bundleIdentifier, target: target)
+        if type == .leftMouseDragged {
+            // Only a released challenge listens to drags: an Option-drag is its copy step.
+            if challenge.isActive, inTarget, challenge.observeDrag(flags: event.flags) {
+                DispatchQueue.main.async { self.challengeAdvanced() }
+            }
+            return Unmanaged.passUnretained(event)
+        }
         if type == .leftMouseDown {
             // Only refresh the focus cache. Canvas typing is decided on mouse-up,
             // once it is known whether the click hit a tool, a control or the canvas.
@@ -496,12 +525,21 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         if type == .keyDown && code == 53 &&
             event.flags.intersection([.maskControl, .maskAlternate, .maskCommand, .maskShift]).isEmpty {
             cancelRemaps(); completion.clear(); followThrough.clear()
-            DispatchQueue.main.async { self.hideCard(); self.emit(self.cardWeb, "dismiss", NSNull()) }
+            // A released challenge stays open: Escape often just ends a move in the target app.
+            if !challenge.isActive { DispatchQueue.main.async { self.hideCard(); self.emit(self.cardWeb, "dismiss", NSNull()) } }
             if inTarget { Diagnostics.log("Esc in target app: canvas typing cleared") }
             // Escape must also reach the target app (cancel transform, finish a path, etc.).
         }
         // Let Carbon receive the registered switch even when it resembles a query.
         if modeHotKey.current?.matches(code: code, flags: event.flags) == true { return Unmanaged.passUnretained(event) }
+        // While a challenge runs, the target app gets its own keys (⌘D is Transform Again there).
+        if challenge.isActive && inTarget {
+            if type == .keyDown, let step = ShortcutStep.from(keyCode: code, flags: event.flags),
+               challenge.observeKey(step, repeated: event.getIntegerValueField(.keyboardEventAutorepeat) != 0) {
+                DispatchQueue.main.async { self.challengeAdvanced() }
+            }
+            return Unmanaged.passUnretained(event)
+        }
         let now = Date().timeIntervalSince1970
         let protected = figmaMode && inTarget && active != nil ? textEntry.isProtected(pid: active!.processIdentifier, now: now) : false
         let eligible = interactionMode == .remap ? inTarget : scope == "all" || inTarget
@@ -884,7 +922,39 @@ final class ShortcutApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         configureModeHotKey(key); refresh()
     }
 
+    /// The challenge notice is interactive (Release, Later) but never takes focus from the target app.
+    private func presentChallenge() {
+        let screen = screenForHint()
+        hintScreen = screen
+        hintWidth = 392
+        panel.ignoresMouseEvents = false
+        panel.setFrame(HintPlacement.frame(in: screen.visibleFrame, height: 220, width: hintWidth), display: true)
+        panel.orderFrontRegardless()
+    }
+
+    private func recordChallenge(_ key: String, status: String) {
+        var challenges = state["challenges"] as? [String: Any] ?? [:]
+        // Done is final: replaying a finished challenge never downgrades it.
+        if (challenges[key] as? [String: Any])?["status"] as? String == "done" { return }
+        challenges[key] = ["status": status, "at": Date().timeIntervalSince1970 * 1000]
+        state["challenges"] = challenges
+        save()
+    }
+
+    private func challengeAdvanced() {
+        guard let key = challenge.key else { return }
+        if challenge.isDone {
+            challenge.stop()
+            recordChallenge(key, status: "done")
+            emit(cardWeb, "challengeDone", ["key": key])
+            Diagnostics.log("challenge done: \(key)")
+        } else {
+            emit(cardWeb, "challengeStep", ["key": key, "step": challenge.completed])
+        }
+    }
+
     private func hideCard() {
+        challenge.stop()
         panel?.orderOut(nil); pendingCard = nil
         learningSession += 1; learningCardID = nil
         completion.clear(); followThrough.clear()
