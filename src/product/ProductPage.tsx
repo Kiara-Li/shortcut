@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDownToLine, ArrowUpRight, ChevronLeft, ChevronRight, KeyRound, Medal } from 'lucide-react'
+import { ArrowDownToLine, ArrowUpRight, ChevronLeft, ChevronRight, Medal, Trophy } from 'lucide-react'
 import appIcon from '../assets/crosskey-glass-ui.png'
 import { SoftwareMark } from './SoftwareMark'
 import { PersonaComparison } from './PersonaComparison'
@@ -151,10 +151,10 @@ function HiddenChallenge() {
   return <section id="hidden-challenge" className="feature-section" aria-labelledby="hidden-challenge-title">
     <div className="story-copy">
       <p className="story-feature">
-        <KeyRound size={20} strokeWidth={1.5} aria-hidden="true" /><span>Hidden challenge</span><span className="feature-new">New</span>
+        <Trophy size={20} strokeWidth={1.5} aria-hidden="true" /><span>Motivation</span><span className="feature-new">New</span>
       </p>
-      <h2 id="hidden-challenge-title">Unlock a hidden challenge.</h2>
-      <p className="story-description">Complete a group of shortcuts in Learning to unlock a hidden challenge: a trick only <SoftwareMark app="illustrator" /> can do.</p>
+      <h2 id="hidden-challenge-title">A reward that keeps you learning.</h2>
+      <p className="story-description">Finish a group of shortcuts in Learning to unlock a hidden challenge: a trick only <SoftwareMark app="illustrator" /> can do.</p>
     </div>
     <DemoVideo demo={DEMOS['Hidden challenge']} />
   </section>
