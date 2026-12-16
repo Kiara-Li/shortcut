@@ -32,7 +32,7 @@ function run(executable, args, options = {}) {
 
 // Build first, then launch. Never modify Accessibility settings or install a daemon.
 if (command !== 'open') {
-  run('npm', ['run', 'build', '--', '--base=./', '--outDir=desktop/build/web'])
+  run('npm', ['run', 'build', '--', '--base=./', '--outDir=desktop/build/web', '--mode=desktop'])
   await mkdir(path.join(contents, 'MacOS'), { recursive: true })
   await mkdir(path.join(contents, 'Resources'), { recursive: true })
   await rm(path.join(contents, 'Resources/web'), { recursive: true, force: true })
