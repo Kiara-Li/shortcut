@@ -19,7 +19,7 @@ export function LevelTrack({ app, id, name, unlocked, total }: { app: AppId; id:
   const goal = stops[level] ?? total
   return <section className="level-hero" aria-labelledby={id}>
     <div className="level-stage">
-      {level > 0 && <LevelArt app={app} tone="past" className="level-peek is-before" />}
+      {level > 0 && <LevelArt app={app} level={level - 1} tone="past" className="level-peek is-before" />}
       <div className="level-main">
         <svg className="level-confetti" viewBox="0 0 200 110" aria-hidden="true" focusable="false">
           {CONFETTI.map(([x, y, role, rotate], index) => <g key={`${x}-${y}`} className="confetti-piece"
@@ -27,10 +27,10 @@ export function LevelTrack({ app, id, name, unlocked, total }: { app: AppId; id:
             <rect x={x} y={y} width="6" height="3" rx="1" style={{ fill: `var(--c-${role})` }} transform={`rotate(${rotate} ${x + 3} ${y + 1.5})`} />
           </g>)}
         </svg>
-        <LevelArt app={app} tone="current" className="level-art" />
+        <LevelArt app={app} level={level} tone="current" className="level-art" />
         <span className="level-badge" aria-hidden="true">{unlocked} / {goal}</span>
       </div>
-      {!done && <LevelArt app={app} tone="next" className="level-peek is-after" />}
+      {!done && <LevelArt app={app} level={level + 1} tone="next" className="level-peek is-after" />}
     </div>
     <h2 id={id}>{LEVEL_NAMES[level]}</h2>
     <progress className="sr-only" max={Math.max(goal, 1)} value={unlocked}
