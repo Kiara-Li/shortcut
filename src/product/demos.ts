@@ -1,11 +1,19 @@
-export type KeyCue = { start: number; end: number; keys: string[]; caption: string; app?: 'figma' | 'illustrator' }
-export type Demo = { id: string; title: string; cues?: KeyCue[] }
+import learning from './videos/learning.mp4'
+import remapping from './videos/remapping.mp4'
+import history from './videos/history.mp4'
+import collection from './videos/collection.mp4'
+import hiddenChallenge from './videos/hidden-challenge.mp4'
+import setup from './videos/setup.mp4'
 
-// Illustrated presses aligned to the visible notices in the supplied recordings.
+export type KeyCue = { start: number; end: number; keys: string[]; caption: string; app?: 'figma' | 'illustrator' }
+
+export type Demo = { src: string; title: string; cues?: KeyCue[] }
+
+// Illustrated presses aligned to the visible notices in the recordings (same cuts as the earlier YouTube uploads).
 // These are inferred windows, not a log of physical key-down/key-up events.
 export const DEMOS: Record<string, Demo> = {
   Learning: {
-    id: 'h8zz9n1wVGc', title: 'Crosskey Learning demo',
+    src: learning, title: 'Crosskey Learning demo',
     cues: [
       { start: 1.3, end: 2.5, keys: ['R'], app: 'figma', caption: 'Rectangle' },
       { start: 3.1, end: 4.4, keys: ['M'], app: 'illustrator', caption: 'Rectangle' },
@@ -16,16 +24,16 @@ export const DEMOS: Record<string, Demo> = {
     ],
   },
   Remapping: {
-    id: 'a0XyLpFD7iw', title: 'Crosskey Remapping demo',
+    src: remapping, title: 'Crosskey Remapping demo',
     cues: [
       { start: 0.5, end: 1.7, keys: ['L'], app: 'figma', caption: 'Line · Crosskey translates L to \\' },
       { start: 5.2, end: 6.5, keys: ['O'], app: 'figma', caption: 'Ellipse · Crosskey translates O to L' },
     ],
   },
-  History: { id: 'r9PBRIdWMaQ', title: 'Crosskey History demo' },
-  Collection: { id: '6OTiXJ7_qFw', title: 'Crosskey Collection demo' },
-  'Hidden challenge': { id: 'c_DNhdF0ePU', title: 'Crosskey hidden challenge: Transform Again' },
-  Settings: { id: 'RsUBdkotYUg', title: 'Crosskey setup and Accessibility permission' },
+  History: { src: history, title: 'Crosskey History demo' },
+  Collection: { src: collection, title: 'Crosskey Collection demo' },
+  'Hidden challenge': { src: hiddenChallenge, title: 'Crosskey hidden challenge: Transform Again' },
+  Settings: { src: setup, title: 'Crosskey setup and Accessibility permission' },
 }
 
 export function cueAtTime(cues: KeyCue[], time: number): KeyCue | null {

@@ -131,11 +131,14 @@ main > section + section { border-block-start: 1px solid var(--product-rule); }
 .story-description { max-inline-size: 40ch; margin-block: 16px 0; color: var(--product-muted); font-size: var(--type-body); line-height: 1.6; text-wrap: pretty; }
 .story-description .software-mark, .persona-profile .software-mark { margin-inline: 2px; }
 .demo-media { overflow: hidden; border: 1px solid var(--product-lilac); border-bottom-width: 3px; border-radius: 16px; background: #faf7fe; }
-.story-video { position: relative; overflow: hidden; inline-size: 100%; min-block-size: 200px; aspect-ratio: 16 / 9; background: #f8f5fc; }
-.story-video iframe { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; border: 0; }
+.story-video { position: relative; overflow: hidden; inline-size: 100%; aspect-ratio: 1600 / 1034; background: #f8f5fc; }
+.story-video video { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; cursor: pointer; }
+/* Small pause/play control, so the looping video can be stopped (WCAG 2.2.2). */
+.video-toggle { position: absolute; inset: auto 12px 12px auto; display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 1px solid rgb(255 255 255 / .6); border-radius: 50%; background: rgb(48 52 66 / .55); color: #fff; cursor: pointer; backdrop-filter: blur(8px); }
+.video-toggle:hover { background: rgb(101 0 255 / .85); }
 .demo-keyboard { margin: 0; padding: 12px 24px 24px; border-block-start: 1px solid var(--product-lilac); }
 /* Only the keyboard drawing: the Figma mark in the caption is an svg too. */
-.demo-keyboard > svg { display: block; inline-size: min(100%, 560px); block-size: auto; margin-inline: auto; }
+.demo-keyboard > svg { display: block; inline-size: min(100%, 480px); block-size: auto; margin-inline: auto; }
 .demo-key-face { fill: #fff; stroke: #baa8d5; stroke-width: 1px; }
 .demo-key text { fill: #303442; font-family: inherit; }
 .demo-key-small { font-size: 13px; }

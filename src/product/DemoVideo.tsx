@@ -1,135 +1,94 @@
 import { useEffect, useRef, useState } from 'react'
+import { Pause, Play } from 'lucide-react'
 import { cueAtTime, type Demo, type KeyCue } from './demos'
 import { DemoKeyboard } from './DemoKeyboard'
 
-type Player = {
-  getCurrentTime(): number
-  getPlayerState(): number
-  getIframe(): HTMLIFrameElement
-  mute(): void
-  playVideo(): void
-  pauseVideo(): void
-  destroy(): void
-}
-type YouTubeApi = {
-  Player: new (element: HTMLElement, options: {
-    videoId: string; host: string; width: number; height: number
-    playerVars: Record<string, number | string>
-    events: { onReady: () => void; onStateChange: () => void; onError: () => void }
-  }) => Player
-}
-declare global {
-  interface Window { YT?: YouTubeApi; onYouTubeIframeAPIReady?: () => void }
+// Only one demo plays at a time.
+let activeVideo: HTMLVideoElement | undefined
+function startPlayback(element: HTMLVideoElement) {
+  if (activeVideo && activeVideo !== element) activeVideo.pause()
+  activeVideo = element
+  void element.play().catch(() => {})
 }
 
-let apiPromise: Promise<YouTubeApi> | undefined
-let activePlayer: Player | undefined
-function loadYouTube(): Promise<YouTubeApi> {
-  if (window.YT?.Player) return Promise.resolve(window.YT)
-  if (!apiPromise) apiPromise = new Promise((resolve, reject) => {
-    window.onYouTubeIframeAPIReady = () => {
-      if (window.YT) resolve(window.YT)
-    }
-    const script = document.createElement('script')
-    script.src = 'https://www.youtube.com/iframe_api'
-    script.async = true
-    script.onerror = () => { apiPromise = undefined; reject(new Error('YouTube could not load')) }
-    document.head.append(script)
-  })
-  return apiPromise
-}
-
+/**
+ * A muted, looping recording that plays while most of it is on screen.
+ * preload="none" keeps every video off the network until it first plays.
+ * Reduced motion: nothing starts by itself; the button still plays it.
+ */
 export function DemoVideo({ demo }: { demo: Demo }) {
-  const host = useRef<HTMLDivElement>(null)
+  const video = useRef<HTMLVideoElement>(null)
   const [cue, setCue] = useState<KeyCue | null>(null)
+  const [playing, setPlaying] = useState(false)
   const [failed, setFailed] = useState(false)
+  // Set when the visitor pauses, so scrolling back does not restart it against their choice.
+  const pausedByVisitor = useRef(false)
 
   useEffect(() => {
-    let disposed = false
-    let player: Player | undefined
-    let timer: number | undefined
-    let inView = false
-    let attemptedAutoplay = false
-    let ready = false
+    const element = video.current!
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const container = host.current!
-    const mount = document.createElement('div')
+    let inView = false
+    let frame = 0
 
-    const playWhenVisible = () => {
-      if (!ready || !player || disposed || !inView || document.hidden || motion.matches || attemptedAutoplay) return
-      attemptedAutoplay = true
-      player.mute()
-      player.playVideo()
+    const playIfWelcome = () => {
+      if (inView && !document.hidden && !motion.matches && !pausedByVisitor.current) startPlayback(element)
     }
-    const pause = () => {
-      if (ready && player?.getPlayerState() === 1) player.pauseVideo()
-    }
-    const visibilityChanged = () => { if (document.hidden) pause(); else playWhenVisible() }
-    const motionChanged = () => { if (motion.matches) pause(); else playWhenVisible() }
-    document.addEventListener('visibilitychange', visibilityChanged)
-    motion.addEventListener('change', motionChanged)
-    const viewportObserver = new IntersectionObserver(entries => {
-      inView = entries.some(entry => entry.intersectionRatio >= 0.6)
-      if (inView) playWhenVisible()
-      else pause()
-    }, { threshold: [0, 0.6] })
-    viewportObserver.observe(container)
-
-    const sample = () => {
-      if (!player || disposed || !demo.cues || document.hidden) return
-      const state = player.getPlayerState()
-      const next = state === 0 || state === -1 || state === 5 ? null : cueAtTime(demo.cues, player.getCurrentTime())
+    const updateCue = () => {
+      if (!demo.cues) return
+      const next = element.paused ? null : cueAtTime(demo.cues, element.currentTime)
       setCue(current => current === next ? current : next)
     }
+    // Every frame while playing; timeupdate covers pages where animation frames are paused.
+    const sample = () => {
+      updateCue()
+      if (!element.paused) frame = requestAnimationFrame(sample)
+    }
+    const onPlay = () => { setPlaying(true); cancelAnimationFrame(frame); frame = requestAnimationFrame(sample) }
+    const onPause = () => { setPlaying(false); cancelAnimationFrame(frame); setCue(null) }
+    const onVisibility = () => { if (document.hidden) element.pause(); else playIfWelcome() }
 
     const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return
-      observer.disconnect()
-      container.append(mount)
-      void loadYouTube().then(api => {
-        if (disposed) return
-        player = new api.Player(mount, {
-          videoId: demo.id, host: 'https://www.youtube-nocookie.com', width: 1040, height: 585,
-          playerVars: { playsinline: 1, rel: 0, hl: 'en', iv_load_policy: 3, origin: location.origin },
-          events: {
-            onReady: () => {
-              if (!player || disposed) return
-              player.getIframe().title = demo.title
-              ready = true
-              if (demo.cues) timer = window.setInterval(sample, 100)
-              playWhenVisible()
-            },
-            onStateChange: () => {
-              if (!player || disposed) return
-              if (player.getPlayerState() === 1) {
-                if (activePlayer !== player) activePlayer?.pauseVideo()
-                activePlayer = player
-              }
-              sample()
-            },
-            onError: () => { if (!disposed) { setFailed(true); setCue(null); window.clearInterval(timer) } },
-          },
-        })
-        player.getIframe().title = demo.title
-      }).catch(() => { if (!disposed) setFailed(true) })
-    }, { rootMargin: '240px 0px' })
-    observer.observe(container)
+      inView = entries.some(entry => entry.intersectionRatio >= 0.6)
+      if (inView) playIfWelcome()
+      else element.pause()
+    }, { threshold: [0, 0.6] })
+    observer.observe(element)
+    element.addEventListener('play', onPlay)
+    element.addEventListener('pause', onPause)
+    element.addEventListener('timeupdate', updateCue)
+    document.addEventListener('visibilitychange', onVisibility)
+    motion.addEventListener('change', playIfWelcome)
 
     return () => {
-      disposed = true
       observer.disconnect()
-      viewportObserver.disconnect()
-      document.removeEventListener('visibilitychange', visibilityChanged)
-      motion.removeEventListener('change', motionChanged)
-      window.clearInterval(timer)
-      if (activePlayer === player) activePlayer = undefined
-      player?.destroy()
-      mount.remove()
+      cancelAnimationFrame(frame)
+      element.removeEventListener('play', onPlay)
+      element.removeEventListener('pause', onPause)
+      element.removeEventListener('timeupdate', updateCue)
+      document.removeEventListener('visibilitychange', onVisibility)
+      motion.removeEventListener('change', playIfWelcome)
+      element.pause()
+      if (activeVideo === element) activeVideo = undefined
     }
   }, [demo])
 
+  function toggle() {
+    const element = video.current
+    if (!element) return
+    pausedByVisitor.current = !element.paused
+    if (element.paused) startPlayback(element)
+    else element.pause()
+  }
+
   return <div className={`demo-media${demo.cues ? ' with-keyboard' : ''}`}>
-    <div className="story-video" ref={host} role="group" aria-label={demo.title} />
+    <div className="story-video">
+      <video ref={video} src={demo.src} width="1600" height="1034" muted loop playsInline preload="none"
+        aria-label={demo.title} onClick={toggle} onError={() => setFailed(true)} />
+      <button type="button" className="video-toggle" onClick={toggle}
+        aria-label={`${playing ? 'Pause' : 'Play'} ${demo.title}`}>
+        {playing ? <Pause size={16} strokeWidth={2} aria-hidden="true" /> : <Play size={16} strokeWidth={2} aria-hidden="true" />}
+      </button>
+    </div>
     {failed && <p className="video-error" role="status">This video couldn’t load here.</p>}
     {demo.cues && <DemoKeyboard cue={cue} />}
   </div>
