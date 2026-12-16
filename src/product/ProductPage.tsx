@@ -4,9 +4,6 @@ import appIcon from '../assets/crosskey-glass-ui.png'
 import { SoftwareMark } from './SoftwareMark'
 import { PersonaComparison } from './PersonaComparison'
 import { ModeIllustration } from './ModeIllustration'
-import { AchievementBadge } from '../components/AchievementBadge'
-import illustratorDeck from '../data/figma-to-illustrator.json'
-import type { Card } from '../lib/deck'
 import { DemoVideo } from './DemoVideo'
 import { DEMOS } from './demos'
 import presentationPdf from './assets/Crosskey_slides.pdf?url'
@@ -16,7 +13,7 @@ import slide3 from './assets/slide-3.jpg'
 import slide4 from './assets/slide-4.jpg'
 
 const REPOSITORY = 'https://github.com/Kiara-Li/shortcut'
-const DOWNLOAD = `${REPOSITORY}/releases/tag/v0.1.0-beta.1`
+const DOWNLOAD = `${REPOSITORY}/releases/tag/v0.1.0-beta.2`
 
 const SLIDES = [
   { src: slide1, alt: 'Crosskey: Shortcut translation for design software. A photograph shows Crosskey running alongside Illustrator.' },
@@ -109,17 +106,6 @@ const MODE_STORIES = {
   ],
 } as const
 
-const COLLECTION_BADGES = ['rectangle', 'pen', 'scale', 'duplicate', 'zoom-fit']
-  .map(id => (illustratorDeck.cards as Card[]).find(card => card.id === id)!)
-
-function BadgeCelebration() {
-  return <div className="badge-celebration" aria-hidden="true">
-    {COLLECTION_BADGES.map(card => <span className="celebration-badge" key={card.id}>
-      <AchievementBadge card={card} unlocked showStatus={false} />
-    </span>)}
-  </div>
-}
-
 function StoryDemo({ feature, title, copy }: { feature: string; title: string; copy: string }) {
   return <article className="story-demo">
     <div className="story-copy">
@@ -132,7 +118,6 @@ function StoryDemo({ feature, title, copy }: { feature: string; title: string; c
         : feature === 'Remapping'
           ? <>Use <SoftwareMark app="figma" /> shortcuts in <SoftwareMark app="illustrator" />.</>
           : title}</h3>
-      {feature === 'Collection' && <BadgeCelebration />}
       {(copy || feature === 'History') && <p className="story-description">{feature === 'History'
         ? <>Find the shortcuts you use most, then learn their <SoftwareMark app="illustrator" /> keys at your own pace.</>
         : copy}</p>}

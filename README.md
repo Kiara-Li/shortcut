@@ -2,13 +2,13 @@
 
 Use the Figma shortcuts you know in Illustrator or Photoshop. Learn the new keys as you work, or let Crosskey remap supported shortcuts.
 
-**[Download Crosskey for Mac →](https://github.com/Kiara-Li/shortcut/releases/tag/v0.1.0-beta.1)**
+**[Download Crosskey for Mac →](https://github.com/Kiara-Li/shortcut/releases/tag/v0.1.0-beta.2)**
 
 macOS 13 or later · Apple silicon and Intel · Test beta
 
 ## Install
 
-1. Download **Crosskey-0.1.0-beta.1-universal.dmg** from the release page.
+1. Download **Crosskey-0.1.0-beta.2-universal.dmg** from the release page.
 2. Open the disk image and drag **Crosskey** into **Applications**.
 3. Open Crosskey from Applications. This beta is not Apple-notarized; macOS may ask you to confirm it in **System Settings → Privacy & Security → Open Anyway**. Only proceed if you trust this download. [Apple’s instructions](https://support.apple.com/en-us/102445).
 4. Allow **Crosskey** in **System Settings → Privacy & Security → Accessibility**.
@@ -27,7 +27,7 @@ Press **⌘ three times** to turn Crosskey on or off. This shortcut can be chang
 
 ## About this beta
 
-Illustrator is the main test target; Photoshop has a smaller catalog. Some concepts need a manual alternative rather than a direct remap. Default US QWERTY keys and default Adobe shortcuts are assumed. Achievement teaching-card backs currently contain placeholder text.
+Illustrator is the main test target; Photoshop has a smaller catalog. Some concepts need a manual alternative rather than a direct remap. Default US QWERTY keys and default Adobe shortcuts are assumed.
 
 Your settings and activity stay on your Mac. Crosskey does not upload them or use analytics. [Coverage and limitations](docs/illustrator-coverage.md)
 
