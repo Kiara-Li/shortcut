@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Accessibility, ArrowDownToLine, ArrowUpRight, ChevronLeft, ChevronRight, KeyRound, Medal, ToggleRight } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowDownToLine, ArrowUpRight, ChevronLeft, ChevronRight, KeyRound, Medal } from 'lucide-react'
 import appIcon from '../assets/crosskey-glass-ui.png'
 import { SoftwareMark } from './SoftwareMark'
 import { PersonaComparison } from './PersonaComparison'
@@ -111,23 +111,8 @@ const COLLECTION_BADGES = ['rectangle', 'pen', 'scale', 'duplicate', 'zoom-fit']
   .map(id => (illustratorDeck.cards as Card[]).find(card => card.id === id)!)
 
 function BadgeCelebration() {
-  const row = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        setVisible(true)
-        observer.disconnect()
-      }
-    }, { threshold: 0.5 })
-    if (row.current) observer.observe(row.current)
-    return () => observer.disconnect()
-  }, [])
-
-  return <div ref={row} className="badge-celebration" data-visible={visible} aria-hidden="true">
-    {COLLECTION_BADGES.map((card, index) => <span className="celebration-badge" key={card.id}
-      style={{ '--badge-index': index } as CSSProperties}>
+  return <div className="badge-celebration" aria-hidden="true">
+    {COLLECTION_BADGES.map(card => <span className="celebration-badge" key={card.id}>
       <AchievementBadge card={card} unlocked showStatus={false} />
     </span>)}
   </div>
@@ -192,9 +177,9 @@ function Setup() {
       <h2 id="setup-title">Set up Crosskey on your Mac.</h2>
     </div>
     <ol className="setup-steps">
-      <li><ArrowDownToLine size={24} strokeWidth={1.5} aria-hidden="true" /><h3>Install Crosskey</h3><p>Open the .dmg. Drag Crosskey to Applications, then open it.</p></li>
-      <li><Accessibility size={24} strokeWidth={1.5} aria-hidden="true" /><h3>Allow access</h3><p>Crosskey Settings → Accessibility → Open. Enable Crosskey in macOS Accessibility settings.</p></li>
-      <li><ToggleRight size={24} strokeWidth={1.5} aria-hidden="true" /><h3>Turn it on</h3><p>Set your apps, choose a mode, then turn Crosskey on. Return to your design app.</p></li>
+      <li>Open the .dmg and drag Crosskey to Applications.</li>
+      <li>In Crosskey Settings, open Accessibility and allow Crosskey.</li>
+      <li>Choose your apps and a mode, then turn Crosskey on.</li>
     </ol>
     <DemoVideo demo={DEMOS.Settings} />
   </section>

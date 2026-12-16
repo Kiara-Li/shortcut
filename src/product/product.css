@@ -130,7 +130,8 @@ main > section + section { border-block-start: 1px solid var(--product-rule); }
 .story-video { position: relative; overflow: hidden; inline-size: 100%; min-block-size: 200px; aspect-ratio: 16 / 9; background: #f8f5fc; }
 .story-video iframe { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; border: 0; }
 .demo-keyboard { margin: 0; padding: 12px 24px 24px; border-block-start: 1px solid var(--product-lilac); }
-.demo-keyboard svg { display: block; inline-size: min(100%, 560px); block-size: auto; margin-inline: auto; }
+/* Only the keyboard drawing: the Figma mark in the caption is an svg too. */
+.demo-keyboard > svg { display: block; inline-size: min(100%, 560px); block-size: auto; margin-inline: auto; }
 .demo-key-face { fill: #fff; stroke: #baa8d5; stroke-width: 1px; }
 .demo-key text { fill: #303442; font-family: inherit; }
 .demo-key-small { font-size: 13px; }
@@ -149,11 +150,11 @@ main > section + section { border-block-start: 1px solid var(--product-rule); }
 .setup-section > .story-copy { grid-column: 1 / span 4; grid-row: 1; }
 .setup-section > .setup-steps { grid-column: 1 / span 4; grid-row: 2; }
 .setup-section > .demo-media { grid-column: 5 / -1; grid-row: 1 / span 2; }
-.setup-steps { display: grid; gap: 12px; margin-block: 32px 0; padding: 0; list-style: none; }
-.setup-steps li { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-content: start; column-gap: 16px; min-inline-size: 0; padding: 20px; border: 1px solid var(--product-lilac); border-bottom-width: 3px; border-radius: 12px; background: #faf7fe; font-size: var(--type-body); line-height: 1.5; }
-.setup-steps svg { grid-row: 1 / span 2; display: block; color: var(--product-purple); }
-.setup-steps h3 { margin: 0; font-size: var(--type-body); font-weight: 600; line-height: 1.5; }
-.setup-steps p { margin-block: 4px 0; color: var(--product-muted); font-size: var(--type-detail); text-wrap: pretty; }
+/* Plain numbered text, the same as the story descriptions in this column. */
+.setup-steps { max-inline-size: 40ch; margin-block: 16px 0; padding-inline-start: 1.25em; color: var(--product-muted); font-size: var(--type-body); line-height: 1.6; list-style: decimal; }
+.setup-steps li { padding-inline-start: 4px; text-wrap: pretty; }
+.setup-steps li + li { margin-block-start: 8px; }
+.setup-steps li::marker { color: var(--product-purple); font-weight: 600; }
 
 .site-footer { min-block-size: 80px; padding-block: 24px; border-top: 1px solid var(--product-rule); color: var(--product-muted); font-size: var(--type-detail); }
 .site-footer > span { color: #303442; font-weight: 600; }
@@ -200,14 +201,6 @@ html[data-grid] body::after {
     88% { transform: translateX(calc(var(--entry-x) * .025)); animation-timing-function: ease-out; }
     100% { transform: translateX(0); opacity: 1; }
   }
-  .badge-celebration:not([data-visible='true']) .celebration-badge { opacity: 0; }
-  .badge-celebration[data-visible='true'] .celebration-badge { animation: badge-arrive 640ms cubic-bezier(.16, .72, .24, 1) calc(var(--badge-index) * 100ms) both; }
-  @keyframes badge-arrive {
-    0% { transform: translateY(28px) scale(.72); opacity: 0; }
-    62% { transform: translateY(-8px) scale(1.04); opacity: 1; }
-    82% { transform: translateY(2px) scale(.99); }
-    100% { transform: translateY(0) scale(1); opacity: 1; }
-  }
 }
 
 /* Tablet: stories and setup stack; copy keeps a readable measure above full-width media. */
@@ -216,18 +209,13 @@ html[data-grid] body::after {
   .story-demo > .story-copy, .story-demo > .demo-media,
   .setup-section > .story-copy, .setup-section > .setup-steps, .setup-section > .demo-media { grid-column: 1 / -1; grid-row: auto; }
   .story-demo > .story-copy { position: static; max-inline-size: 640px; margin-block-end: 32px; padding-inline-end: 0; }
-  .setup-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: 32px; }
-  .setup-steps li { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
-  .setup-steps svg { grid-row: auto; }
+  .setup-steps { margin-block: 16px 32px; }
   .product-mode-choice { grid-template-columns: 112px minmax(0, 1fr); gap: 4px 16px; }
   .mode-explorer .mode-art { inline-size: 112px; }
 }
 @media (max-width: 860px) {
   .persona-grid { grid-template-columns: 1fr; }
   .persona-profile + .persona-profile { padding-inline-start: 0; border-inline-start: 0; border-block-start: 1px solid var(--product-rule); }
-  .setup-steps { grid-template-columns: 1fr; }
-  .setup-steps li { grid-template-columns: 24px minmax(0, 1fr); }
-  .setup-steps svg { grid-row: 1 / span 2; }
 }
 /* Phone: no frame, the page uses the full width. */
 @media (max-width: 700px) {
