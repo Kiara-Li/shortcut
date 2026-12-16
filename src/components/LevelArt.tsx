@@ -28,17 +28,14 @@ const flag = (x: number, y: number, fill: string, pole: string, height = 22) => 
 const sparkle = (cx: number, cy: number, r: number, fill: string, index: number) => <path className="level-sparkle" style={{ '--i': index } as CSSProperties} fill={fill}
   d={`M${cx} ${cy - r}Q${cx} ${cy} ${cx + r} ${cy}Q${cx} ${cy} ${cx} ${cy + r}Q${cx} ${cy} ${cx - r} ${cy}Q${cx} ${cy} ${cx} ${cy - r}Z`} />
 
-/** Starter: one plain tower, stones still stacked beside it. */
+/** Starter: one sturdy tower, wider at its foot. */
 function Starter({ c }: { c: Palette }) {
   return <>
-    <rect x="26" y="108" width="22" height="16" fill={c.wall} />
-    <rect x="30" y="96" width="16" height="12" fill={c.wallShade} />
-    <rect x="112" y="112" width="20" height="12" fill={c.wall} />
-    <rect x="60" y="56" width="20" height="68" fill={c.left} />
-    <rect x="80" y="56" width="20" height="68" fill={c.right} />
-    <rect x="54" y="44" width="52" height="14" fill={c.top} />
-    {merlons([54, 75, 96], 36, 10, 9, c.top)}
-    {keycap(66, 72, c)}
+    <polygon points="44,124 80,124 80,56 58,56" fill={c.left} />
+    <polygon points="80,124 116,124 102,56 80,56" fill={c.right} />
+    <rect x="50" y="40" width="60" height="18" fill={c.top} />
+    {merlons([50, 66, 84, 100], 31, 10, 10, c.top)}
+    {keycap(66, 78, c)}
   </>
 }
 
