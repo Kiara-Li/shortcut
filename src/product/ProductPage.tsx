@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDownToLine, ArrowUpRight, ChevronLeft, ChevronRight, KeyRound, Medal } from 'lucide-react'
+import { ArrowDown, ArrowDownToLine, ArrowUpRight, ChevronLeft, ChevronRight, KeyRound, Medal } from 'lucide-react'
 import appIcon from '../assets/crosskey-glass-ui.png'
 import { SoftwareMark } from './SoftwareMark'
 import { PersonaComparison } from './PersonaComparison'
@@ -40,6 +40,9 @@ function Header() {
 
 function Introduction() {
   return <section id="intro" className="intro" aria-labelledby="intro-heading">
+    <a className="announcement" href="#hidden-challenge">
+      <span className="feature-new">New</span>Hidden challenge<ArrowDown size={16} strokeWidth={1.7} aria-hidden="true" />
+    </a>
     <h1 id="intro-heading">Crosskey</h1>
     <p className="tagline">Shortcut translation for design software.</p>
     <div className="intro-actions flex flex-wrap items-center gap-4">
@@ -99,7 +102,6 @@ const MODE_STORIES = {
   learn: [
     { feature: 'Learning', title: 'Learn Illustrator shortcuts using the Figma keys you know.', copy: '' },
     { feature: 'Collection', title: 'Gotta learn ’em all!', copy: 'A badge for every shortcut you learn.' },
-    { feature: 'Hidden challenge', title: 'And there’s a hidden challenge!', copy: '' },
   ],
   remap: [
     { feature: 'Remapping', title: 'Use Figma shortcuts in Illustrator.', copy: '' },
@@ -123,9 +125,7 @@ function StoryDemo({ feature, title, copy }: { feature: string; title: string; c
     <div className="story-copy">
       <p className="story-feature">
         {feature === 'Collection' && <Medal size={20} strokeWidth={1.5} aria-hidden="true" />}
-        {feature === 'Hidden challenge' && <KeyRound size={20} strokeWidth={1.5} aria-hidden="true" />}
         <span>{feature}</span>
-        {feature === 'Hidden challenge' && <span className="feature-new">New</span>}
       </p>
       <h3>{feature === 'Learning'
         ? <>Learn <SoftwareMark app="illustrator" /> shortcuts using the <SoftwareMark app="figma" /> keys you know.</>
@@ -133,11 +133,9 @@ function StoryDemo({ feature, title, copy }: { feature: string; title: string; c
           ? <>Use <SoftwareMark app="figma" /> shortcuts in <SoftwareMark app="illustrator" />.</>
           : title}</h3>
       {feature === 'Collection' && <BadgeCelebration />}
-      {(copy || feature === 'Hidden challenge' || feature === 'History') && <p className="story-description">{feature === 'Hidden challenge'
-        ? <>Your reward for completing a group: a hidden challenge. Try a trick only <SoftwareMark app="illustrator" /> can do.</>
-        : feature === 'History'
-          ? <>Find the shortcuts you use most, then learn their <SoftwareMark app="illustrator" /> keys at your own pace.</>
-          : copy}</p>}
+      {(copy || feature === 'History') && <p className="story-description">{feature === 'History'
+        ? <>Find the shortcuts you use most, then learn their <SoftwareMark app="illustrator" /> keys at your own pace.</>
+        : copy}</p>}
     </div>
     <DemoVideo demo={DEMOS[feature]} />
   </article>
@@ -161,7 +159,7 @@ function ModeExplorer() {
           </span>
         </label>)}
       </fieldset>
-      <p className="sr-only" role="status">Showing {mode === 'learn' ? 'Learning, Collection and Hidden challenge' : 'Remapping and History'} previews.</p>
+      <p className="sr-only" role="status">Showing {mode === 'learn' ? 'Learning and Collection' : 'Remapping and History'} previews.</p>
       <div className="mode-story-window">
         <div key={mode} className="mode-stories" data-enter={changed} data-direction={mode}>
           {MODE_STORIES[mode].map(story => <StoryDemo key={story.feature} {...story} />)}
@@ -170,8 +168,22 @@ function ModeExplorer() {
   </section>
 }
 
+// The newest feature sits outside the mode switch, so it is seen whichever mode is chosen.
+function HiddenChallenge() {
+  return <section id="hidden-challenge" className="feature-section" aria-labelledby="hidden-challenge-title">
+    <div className="story-copy">
+      <p className="story-feature">
+        <KeyRound size={20} strokeWidth={1.5} aria-hidden="true" /><span>Hidden challenge</span><span className="feature-new">New</span>
+      </p>
+      <h2 id="hidden-challenge-title">Unlock a hidden challenge.</h2>
+      <p className="story-description">Complete a group of shortcuts in Learning to unlock a hidden challenge: a trick only <SoftwareMark app="illustrator" /> can do.</p>
+    </div>
+    <DemoVideo demo={DEMOS['Hidden challenge']} />
+  </section>
+}
+
 function Setup() {
-  return <section id="setup" className="setup-section" aria-labelledby="setup-title">
+  return <section id="setup" className="feature-section setup-section" aria-labelledby="setup-title">
     <div className="story-copy">
       <p className="story-feature">Setup</p>
       <h2 id="setup-title">Set up Crosskey on your Mac.</h2>
@@ -193,6 +205,7 @@ export function ProductPage() {
       <Introduction />
       <Presentation />
       <ModeExplorer />
+      <HiddenChallenge />
       <Setup />
     </main>
     <footer className="site-footer page-width flex flex-wrap items-center justify-between gap-4">
