@@ -42,7 +42,7 @@ function Introduction() {
   return <section id="intro" className="intro" aria-labelledby="intro-heading">
     <h1 id="intro-heading">Crosskey</h1>
     <p className="tagline">Shortcut translation for design software.</p>
-    <div className="mt-8 flex flex-wrap items-center gap-4">
+    <div className="intro-actions flex flex-wrap items-center gap-4">
       <a className="product-button primary inline-flex items-center justify-center gap-2" href={DOWNLOAD}>
         <ArrowDownToLine size={18} strokeWidth={1.7} aria-hidden="true" />Download for Mac
       </a>
