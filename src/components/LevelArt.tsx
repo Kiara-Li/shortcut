@@ -39,8 +39,8 @@ function Starter({ c }: { c: Palette }) {
   </>
 }
 
-/** Beginner: a gatehouse, two flagged towers either side of a short wall. */
-function Beginner({ c }: { c: Palette }) {
+/** Intermediate: a gatehouse, two flagged towers either side of a short wall. */
+function Gatehouse({ c }: { c: Palette }) {
   return <>
     <rect x="50" y="74" width="60" height="50" fill={c.wall} />
     <rect x="50" y="110" width="60" height="14" fill={c.wallShade} />
@@ -55,7 +55,7 @@ function Beginner({ c }: { c: Palette }) {
   </>
 }
 
-/** The keep in the middle, shared by Intermediate and Advanced. */
+/** The keep in the middle, shared by the original castle and Advanced. */
 function Keep({ c }: { c: Palette }) {
   return <>
     <rect x="52" y="38" width="28" height="86" fill={c.left} />
@@ -67,8 +67,8 @@ function Keep({ c }: { c: Palette }) {
   </>
 }
 
-/** Intermediate: grey walls and a purple keep. */
-function Intermediate({ c }: { c: Palette }) {
+/** Beginner: the original castle, grey walls and a purple keep. */
+function Castle({ c }: { c: Palette }) {
   return <>
     <rect x="16" y="70" width="44" height="54" fill={c.wall} />
     <rect x="16" y="110" width="44" height="14" fill={c.wallShade} />
@@ -117,7 +117,7 @@ function Expert({ c }: { c: Palette }) {
   </>
 }
 
-const LEVELS: ((props: { c: Palette }) => ReactNode)[] = [Starter, Beginner, Intermediate, Advanced, Expert]
+const LEVELS: ((props: { c: Palette }) => ReactNode)[] = [Starter, Castle, Gatehouse, Advanced, Expert]
 
 /** Flat castle for a level (0 Starter … 4 Expert); each level builds on the last, with an empty keycap as its window or gate. */
 export function LevelArt({ app, level, tone, className }: { app: AppId; level: number; tone: Tone; className?: string }) {
