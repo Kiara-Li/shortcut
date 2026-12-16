@@ -1,12 +1,11 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowDownToLine, ArrowUpRight, ChevronLeft, ChevronRight, KeyRound, Medal } from 'lucide-react'
+import { ArrowDownToLine, ArrowUpRight, ChevronLeft, ChevronRight, KeyRound, Medal } from 'lucide-react'
 import appIcon from '../assets/crosskey-glass-ui.png'
 import { SoftwareMark } from './SoftwareMark'
 import { PersonaComparison } from './PersonaComparison'
 import { ModeIllustration } from './ModeIllustration'
 import { DemoVideo } from './DemoVideo'
 import { DEMOS } from './demos'
-import presentationPdf from './assets/Crosskey_slides.pdf?url'
 import slide1 from './assets/slide-1.jpg'
 import slide2 from './assets/slide-2.jpg'
 import slide3 from './assets/slide-3.jpg'
@@ -37,9 +36,6 @@ function Header() {
 
 function Introduction() {
   return <section id="intro" className="intro" aria-labelledby="intro-heading">
-    <a className="announcement" href="#hidden-challenge">
-      <span className="feature-new">New</span>Hidden challenge<ArrowDown size={16} strokeWidth={1.7} aria-hidden="true" />
-    </a>
     <h1 id="intro-heading">Crosskey</h1>
     <p className="tagline">Shortcut translation for design software.</p>
     <div className="intro-actions flex flex-wrap items-center gap-4">
@@ -60,11 +56,8 @@ function Presentation() {
   }
 
   return <section id="presentation" className="presentation" aria-labelledby="presentation-heading">
-    <div className="section-heading flex flex-wrap items-center justify-between gap-4">
+    <div className="section-heading">
       <h2 id="presentation-heading">A look at Crosskey</h2>
-      <a href={presentationPdf} target="_blank" rel="noopener noreferrer" className="text-link inline-flex items-center gap-1">
-        Open slides<ArrowUpRight size={16} aria-hidden="true" />
-      </a>
     </div>
     <div className="slide-viewer" role="group" aria-label="Presentation slides. Use the buttons or left and right arrow keys."
       tabIndex={0} onKeyDown={event => {
@@ -193,8 +186,5 @@ export function ProductPage() {
       <HiddenChallenge />
       <Setup />
     </main>
-    <footer className="site-footer page-width flex flex-wrap items-center justify-between gap-4">
-      <span>Crosskey</span>
-    </footer>
   </>
 }

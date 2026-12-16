@@ -58,10 +58,6 @@ main > section + section { border-block-start: 1px solid var(--product-rule); }
 .site-header nav a:hover { color: var(--product-purple); }
 
 .intro { padding-block: 112px 96px; }
-/* Points to the newest feature further down the page. */
-.announcement { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; margin-block-end: 16px; padding: 4px 12px 4px 6px; border: 1px solid var(--product-lilac); border-radius: 999px; color: #303442; font-size: var(--type-detail); font-weight: 600; text-decoration: none; }
-.announcement:hover { border-color: #ab88d7; background: var(--product-wash); }
-.announcement svg { color: var(--product-purple); }
 .intro h1 { margin: 0; font-size: var(--type-display); font-weight: 600; line-height: 1.05; letter-spacing: -.045em; }
 .tagline { max-inline-size: 28ch; margin-block: 16px 0; font-size: var(--type-lead); line-height: 1.4; letter-spacing: -.015em; text-wrap: balance; }
 .intro .intro-actions { margin-block-start: 40px; }
@@ -75,8 +71,6 @@ main > section + section { border-block-start: 1px solid var(--product-rule); }
 .presentation { padding-block: 64px var(--section-pad); }
 .section-heading { margin-block-end: 24px; }
 .section-heading h2 { margin: 0; font-size: var(--type-title); font-weight: 600; line-height: 1.25; letter-spacing: -.025em; }
-.text-link { min-block-size: 44px; color: var(--product-purple); font-size: var(--type-detail); text-decoration: none; }
-.text-link:hover { text-decoration: underline; }
 .slide-viewer { overflow: hidden; border: 1px solid var(--product-lilac); border-bottom-width: 4px; border-radius: 16px; background: #fff; }
 .slide-image { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; object-fit: contain; }
 .slide-controls { min-block-size: 64px; padding: 10px 16px 10px 24px; border-block-start: 1px solid var(--product-rule); }
@@ -97,7 +91,8 @@ main > section + section { border-block-start: 1px solid var(--product-rule); }
 .persona-profile img { display: block; inline-size: 112px; block-size: auto; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
 .persona-profile h3 { margin: 0 0 8px; font-size: var(--type-body); font-weight: 600; line-height: 1.4; }
 .persona-profile p { max-inline-size: 52ch; margin: 0; font-size: var(--type-body); line-height: 1.6; text-wrap: pretty; }
-.persona-mode { display: block; margin-block-start: 12px; color: var(--product-purple); font-size: var(--type-detail); font-weight: 600; }
+/* The mode name at the start of each persona heading, marked like the feature tags. */
+.persona-mode { padding: 2px 8px; border-radius: 6px; background: var(--product-wash); color: var(--product-purple); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .product-mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--grid-gap); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .product-mode-choice { position: relative; display: grid; grid-template-columns: 144px minmax(0, 1fr); grid-template-rows: 1fr 1fr; grid-template-areas: 'art title' 'art caption'; align-items: center; gap: 4px 24px; min-inline-size: 0; min-block-size: 152px; padding: 20px 24px; border: 2px solid #d8d5e3; border-bottom-width: 4px; border-radius: 12px; background: #fff; cursor: pointer; }
 .product-mode-choice:has(input:checked) { background: #f1eafa; border-color: #ab88d7; border-bottom-color: var(--product-purple); }
@@ -134,8 +129,17 @@ main > section + section { border-block-start: 1px solid var(--product-rule); }
 .story-video { position: relative; overflow: hidden; inline-size: 100%; aspect-ratio: 1600 / 1034; background: #f8f5fc; }
 .story-video video { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; cursor: pointer; }
 /* Small pause/play control, so the looping video can be stopped (WCAG 2.2.2). */
-.video-toggle { position: absolute; inset: auto 12px 12px auto; display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 1px solid rgb(255 255 255 / .6); border-radius: 50%; background: rgb(48 52 66 / .55); color: #fff; cursor: pointer; backdrop-filter: blur(8px); }
+.video-toggle { position: absolute; inset: auto 12px 24px auto; display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 1px solid rgb(255 255 255 / .6); border-radius: 50%; background: rgb(48 52 66 / .55); color: #fff; cursor: pointer; backdrop-filter: blur(8px); }
 .video-toggle:hover { background: rgb(101 0 255 / .85); }
+/* Progress bar: hidden until the pointer is over the video or the bar has focus; drag or click to seek. */
+.video-progress { --progress: 0%; position: absolute; inset: auto 0 0 0; inline-size: 100%; block-size: 20px; margin: 0; padding: 0; background: transparent; cursor: pointer; opacity: 0; appearance: none; -webkit-appearance: none; }
+.story-video:hover .video-progress, .video-progress:focus-visible { opacity: 1; }
+.video-progress:focus-visible { outline: 2px solid var(--product-purple); outline-offset: -2px; }
+.video-progress::-webkit-slider-runnable-track { block-size: 4px; margin-block-start: 16px; background: linear-gradient(to right, var(--product-purple) var(--progress), rgb(48 52 66 / .3) var(--progress)); }
+.video-progress::-moz-range-track { block-size: 4px; background: rgb(48 52 66 / .3); }
+.video-progress::-moz-range-progress { block-size: 4px; background: var(--product-purple); }
+.video-progress::-webkit-slider-thumb { inline-size: 12px; block-size: 12px; margin-block-start: -4px; border: 0; border-radius: 50%; background: var(--product-purple); -webkit-appearance: none; appearance: none; }
+.video-progress::-moz-range-thumb { inline-size: 12px; block-size: 12px; border: 0; border-radius: 50%; background: var(--product-purple); }
 .demo-keyboard { margin: 0; padding: 12px 24px 24px; border-block-start: 1px solid var(--product-lilac); }
 /* Only the keyboard drawing: the Figma mark in the caption is an svg too. */
 .demo-keyboard > svg { display: block; inline-size: min(100%, 480px); block-size: auto; margin-inline: auto; }
@@ -162,8 +166,6 @@ main > section + section { border-block-start: 1px solid var(--product-rule); }
 .setup-steps li + li { margin-block-start: 8px; }
 .setup-steps li::marker { color: var(--product-purple); font-weight: 600; }
 
-.site-footer { min-block-size: 80px; padding-block: 24px; border-top: 1px solid var(--product-rule); color: var(--product-muted); font-size: var(--type-detail); }
-.site-footer > span { color: #303442; font-weight: 600; }
 .skip-link { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip-link:focus { position: fixed; inset: 12px auto auto 12px; z-index: 10; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; padding: 12px 16px; border-radius: 12px; background: #fff; color: var(--product-purple); }
 
@@ -176,7 +178,11 @@ html[data-grid] body::after {
     transparent 0 calc((100% - 11 * var(--grid-gap)) / 12 + var(--grid-gap)));
 }
 
+@media (hover: none) {
+  .video-progress { opacity: 1; }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .video-progress { transition: opacity 160ms; }
   .product-mode-choice { transition: background-color 160ms, border-color 160ms; }
   .mode-explorer .mode-art { transition: translate 160ms; }
   .product-mode-choice:hover .mode-art { translate: 0 -2px; }

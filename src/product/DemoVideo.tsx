@@ -18,6 +18,7 @@ function startPlayback(element: HTMLVideoElement) {
  */
 export function DemoVideo({ demo }: { demo: Demo }) {
   const video = useRef<HTMLVideoElement>(null)
+  const progress = useRef<HTMLInputElement>(null)
   const [cue, setCue] = useState<KeyCue | null>(null)
   const [playing, setPlaying] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -33,7 +34,16 @@ export function DemoVideo({ demo }: { demo: Demo }) {
     const playIfWelcome = () => {
       if (inView && !document.hidden && !motion.matches && !pausedByVisitor.current) startPlayback(element)
     }
+    // The bar is moved directly, not through state, so playback doesn't re-render every frame.
+    const updateProgress = () => {
+      const bar = progress.current
+      if (!bar || !element.duration) return
+      const share = element.currentTime / element.duration
+      bar.value = String(Math.round(share * 1000))
+      bar.style.setProperty('--progress', `${share * 100}%`)
+    }
     const updateCue = () => {
+      updateProgress()
       if (!demo.cues) return
       const next = element.paused ? null : cueAtTime(demo.cues, element.currentTime)
       setCue(current => current === next ? current : next)
@@ -56,6 +66,7 @@ export function DemoVideo({ demo }: { demo: Demo }) {
     element.addEventListener('play', onPlay)
     element.addEventListener('pause', onPause)
     element.addEventListener('timeupdate', updateCue)
+    element.addEventListener('seeked', updateCue)
     document.addEventListener('visibilitychange', onVisibility)
     motion.addEventListener('change', playIfWelcome)
 
@@ -65,6 +76,7 @@ export function DemoVideo({ demo }: { demo: Demo }) {
       element.removeEventListener('play', onPlay)
       element.removeEventListener('pause', onPause)
       element.removeEventListener('timeupdate', updateCue)
+      element.removeEventListener('seeked', updateCue)
       document.removeEventListener('visibilitychange', onVisibility)
       motion.removeEventListener('change', playIfWelcome)
       element.pause()
@@ -84,6 +96,15 @@ export function DemoVideo({ demo }: { demo: Demo }) {
     <div className="story-video">
       <video ref={video} src={demo.src} width="1600" height="1034" muted loop playsInline preload="none"
         aria-label={demo.title} onClick={toggle} onError={() => setFailed(true)} />
+      <input ref={progress} type="range" className="video-progress" min="0" max="1000" step="1" defaultValue="0"
+        aria-label={`${demo.title} position`}
+        onInput={event => {
+          const element = video.current
+          if (!element?.duration) return
+          const share = Number(event.currentTarget.value) / 1000
+          event.currentTarget.style.setProperty('--progress', `${share * 100}%`)
+          element.currentTime = share * element.duration
+        }} />
       <button type="button" className="video-toggle" onClick={toggle}
         aria-label={`${playing ? 'Pause' : 'Play'} ${demo.title}`}>
         {playing ? <Pause size={16} strokeWidth={2} aria-hidden="true" /> : <Play size={16} strokeWidth={2} aria-hidden="true" />}
